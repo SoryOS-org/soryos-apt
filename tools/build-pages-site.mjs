@@ -36,7 +36,11 @@ if (!fs.existsSync(keyring)) throw new Error(`public keyring missing: ${keyring}
 if (output === path.parse(output).root || output === root) throw new Error(`unsafe output directory: ${output}`);
 
 async function get(url) {
-  const response = await fetch(url, { signal: AbortSignal.timeout(120_000), headers: { 'user-agent': 'SoryOS-APT-Pages/1' } });
+  const headers = { 'user-agent': 'SoryOS-APT-Pages/1' };
+  if (url.startsWith('https://api.github.com/') && process.env.GITHUB_TOKEN) {
+    headers.authorization = `Bearer ${process.env.GITHUB_TOKEN}`;
+  }
+  const response = await fetch(url, { signal: AbortSignal.timeout(120_000), headers });
   if (!response.ok) throw new Error(`GET ${url}: HTTP ${response.status}`);
   return Buffer.from(await response.arrayBuffer());
 }
