@@ -4,7 +4,7 @@ compatibility_date = "2026-12-17"
 workers_dev = true
 
 [vars]
-# Planned destination; deploy soryos-apt-pages and enable Pages before publishing the Worker.
+# The Pages workflow publishes this site before the gateway is deployed.
 METADATA_BASE_URL = "https://soryos-org.github.io/soryos-apt-pages"
 ASSET_MAP_URL = "https://soryos-org.github.io/soryos-apt-pages/asset-map.json"
 UPSTREAM_APT_BASE_URL = "https://lordos.org/apt/"

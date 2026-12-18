@@ -19,8 +19,13 @@ remain compatible.
   from it.
 
 The Worker streams metadata from Pages and redirects package requests. It does
-not buffer package bodies. `worker/wrangler.toml` has provisional Pages URLs;
-they must point at the real Pages site before deployment.
+not buffer package bodies. `worker/wrangler.toml` points at the public Pages
+site. The metadata site is deployed; the Worker still needs its first deployment.
+The **Test and deploy SoryOS APT gateway** workflow in this repository runs both
+tests on every push. Manually dispatch it from `main` to deploy after the tests
+pass. Add repository secrets `CLOUDFLARE_API_TOKEN` and
+`CLOUDFLARE_ACCOUNT_ID`; the token needs permission to deploy Workers in the
+target Cloudflare account.
 
 ## Upstream inventory and transfer
 
@@ -84,7 +89,8 @@ node --test tests/worker.test.mjs
 Private signing keys and generated package files must remain outside Git. The
 fixture tests validate the local index format; the Worker tests validate both
 routes and metadata forwarding. A real `apt update` / `apt install` test still
-requires a deployed Pages site, Worker and GitHub Release.
+requires a deployed Worker and GitHub Release. The signed metadata and package
+release are already published.
 
 ## GitHub Pages metadata
 
@@ -93,15 +99,17 @@ The package payloads are published in the immutable release
 `SoryOS-org/soryos-apt-pages` repository deploys the signed upstream
 `InRelease` and `Packages.gz` indexes, the public LordOS archive keyring, and
 an asset map after verifying every published Release asset against the signed
-package SHA256 values. Run the **Publish SoryOS APT metadata to GitHub Pages**
-workflow in that Pages repository and select the published release tag.
+package SHA256 values. The workflow completed successfully on 2026-12-17;
+rerun **Publish SoryOS APT metadata to GitHub Pages** after publishing each new
+package release.
 
 The indexes retain LordOS's valid archive signature and package metadata. The
 checked-in inventory is planning data (`signatureVerified: false`); publishing
 always refreshes it and verifies the signature in GitHub Actions. GitHub Pages
-serves the metadata but cannot route package downloads by `Filename`. The
-Cloudflare Worker gateway still needs deployment and a real `apt update` /
-`apt install` test before changing `packaging/apt/lordos.sources`.
+serves the metadata but cannot route package downloads by `Filename`. Deploy
+the Cloudflare Worker with **Test and deploy SoryOS APT gateway**, record its URL, then
+pass a real `apt update` and package download/install test through it before
+changing `packaging/apt/lordos.sources`.
 
 The root `apt/` directory remains the existing third-party application
 catalog. This `soryos-apt/` directory is the planned Debian package repository
