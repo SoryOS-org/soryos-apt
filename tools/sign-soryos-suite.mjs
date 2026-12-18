@@ -13,8 +13,12 @@ const source = option('--source');
 const output = option('--output');
 const suite = 'soryos-stable';
 const files = [
+  'main/binary-amd64/Packages',
   'main/binary-amd64/Packages.gz',
+  'main/binary-amd64/Packages.xz',
+  'main/binary-arm64/Packages',
   'main/binary-arm64/Packages.gz',
+  'main/binary-arm64/Packages.xz',
 ];
 const hashes = [];
 for (const relative of files) {
