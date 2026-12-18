@@ -54,8 +54,7 @@ jobs:
 
       - name: Verify signed index and install a mirrored package
         run: |
-          apt-get -o Debug::pkgAcquire::Worker=1 -o Debug::Acquire::https=true update
-          apt-get indextargets --format '$(SITE) $(RELEASE) $(COMPONENT) $(ARCHITECTURE) $(IDENTIFIER) $(FILENAME)' | grep soryos || true
+          apt-get update
           apt-get install -y --no-install-recommends lordos-hwdata
           test "$(dpkg-query -W -f='${Status}' lordos-hwdata)" = "install ok installed"
 
