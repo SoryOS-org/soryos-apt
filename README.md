@@ -123,3 +123,11 @@ The root `apt/` directory remains the existing third-party application
 catalog. This `soryos-apt/` directory is the planned Debian package repository
 tooling. The LordOS source checkout and local branding/build changes remain
 preserved.
+
+## Website source
+
+The editable source for the public APT Pages website lives in [`site/`](site/):
+French and English home pages, user guides, shared CSS, and logo assets. Edit those
+files in this repository. The `soryos-apt-pages` deployment workflow copies this
+directory into the generated Pages artifact after building the signed metadata,
+so the generated archive indexes and keys are preserved.

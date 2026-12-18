@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Dépôt APT officiel de SoryOS : paquets Debian signés, configuration et mises à jour.">
+<title>Dépôt APT SoryOS</title><link rel="stylesheet" href="assets/site.css">
+</head>
+<body>
+<header class="topbar"><a class="brand" href="./"><img src="assets/soryos-logo-light.svg" alt="SoryOS"><span>Dépôt APT</span></a><nav><a href="docs/">Documentation</a><a href="https://github.com/SoryOS-org/soryos-apt">Dépôt GitHub</a><a class="language" href="en/">English</a></nav></header>
+<main>
+<section class="hero"><p class="eyebrow">LOGICIELS SORYOS POUR DEBIAN</p><h1>Le dépôt APT de SoryOS</h1><p class="intro">Installez et mettez à jour les paquets SoryOS depuis votre système Debian. Les index du dépôt sont signés et les paquets sont vérifiés avant publication.</p><a class="button" href="docs/">Lire le guide d’installation <span aria-hidden="true">→</span></a><p class="small">Compatible avec Debian 13 · amd64 et arm64</p></section>
+<section class="panel"><div><p class="eyebrow">DÉMARRAGE RAPIDE</p><h2>Ajouter la source APT</h2><p>La source utilise la passerelle SoryOS pour les téléchargements et le dépôt Pages pour les index signés et la clé publique.</p></div><pre><code>sudo install -d -m 0755 /etc/apt/keyrings
+curl -fsSL https://soryos-org.github.io/soryos-apt-pages/keyrings/soryos-archive-keyring.gpg -o /etc/apt/keyrings/soryos-archive-keyring.gpg
+sudo chmod 0644 /etc/apt/keyrings/soryos-archive-keyring.gpg
+
+sudo tee /etc/apt/sources.list.d/soryos.sources &gt;/dev/null &lt;&lt;'EOF'
+Types: deb
+URIs: https://soryos-apt-gateway.soryos621.workers.dev/
+Suites: soryos-stable
+Components: main
+Signed-By: /etc/apt/keyrings/soryos-archive-keyring.gpg
+EOF
+
+sudo apt update</code></pre><p class="callout"><strong>Vérifiez la clé avant de faire confiance au dépôt.</strong> Son empreinte et une méthode de vérification indépendante sont dans le <a href="docs/#signatures">guide de sécurité</a>.</p></section>
+<section class="cards"><article><span class="icon">01</span><h2>Index signés</h2><p>APT vérifie la signature de <code>soryos-stable</code> avec la clé SoryOS installée sur votre machine.</p><a href="dists/soryos-stable/InRelease">Consulter InRelease <span aria-hidden="true">↗</span></a></article><article><span class="icon">02</span><h2>Paquets acheminés</h2><p>Les paquets Debian ordinaires sont téléchargés depuis des versions GitHub immuables via la passerelle APT.</p><a href="https://github.com/SoryOS-org/soryos-apt/releases">Versions de paquets <span aria-hidden="true">↗</span></a></article><article><span class="icon">03</span><h2>Guide complet</h2><p>Configuration, installation, mises à jour, architecture, signature et résolution des erreurs.</p><a href="docs/">Ouvrir la documentation <span aria-hidden="true">→</span></a></article></section>
+<section class="notice"><h2>Deux modèles Qwen sont hébergés séparément</h2><p>Les paquets volumineux <code>lordos-llm-qwen3-1.7b</code> et <code>lordos-llm-qwen3-4b</code> restent téléchargés depuis leur emplacement LordOS. Ils restent accessibles avec la même source APT; aucun dépôt LordOS supplémentaire n’est nécessaire.</p></section>
+</main><footer><span>© SoryOS · Dépôt APT Debian</span><span><a href="docs/">Documentation</a> · <a href="https://github.com/SoryOS-org/soryos-apt-pages">Code du site</a> · <a href="en/">English</a></span></footer>
+</body></html>
