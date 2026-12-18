@@ -42,14 +42,14 @@ jobs:
 
       - name: Configure the SoryOS APT gateway
         run: |
-          curl -fsSL https://soryos-org.github.io/soryos-apt-pages/keyrings/lordos-archive-keyring.gpg \
-            -o /usr/share/keyrings/lordos-archive-keyring.gpg
+          curl -fsSL https://soryos-org.github.io/soryos-apt-pages/keyrings/soryos-archive-keyring.gpg \
+            -o /usr/share/keyrings/soryos-archive-keyring.gpg
           cat > /etc/apt/sources.list.d/soryos.sources <<'SOURCES'
           Types: deb
           URIs: https://soryos-apt-gateway.soryos621.workers.dev/
-          Suites: stable
+          Suites: soryos-stable
           Components: main
-          Signed-By: /usr/share/keyrings/lordos-archive-keyring.gpg
+          Signed-By: /usr/share/keyrings/soryos-archive-keyring.gpg
           SOURCES
 
       - name: Verify signed index and install a mirrored package
