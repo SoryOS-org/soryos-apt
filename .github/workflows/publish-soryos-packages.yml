@@ -1,0 +1,85 @@
+name: Publish SoryOS-built Debian packages
+
+on:
+  workflow_dispatch:
+    inputs:
+      source_release_tag:
+        description: SoryOS build release containing the signed .deb files
+        required: true
+        type: string
+      release_tag:
+        description: New immutable package release tag in this repository
+        required: true
+        type: string
+
+permissions:
+  contents: write
+
+concurrency:
+  group: soryos-built-packages-${{ inputs.release_tag }}
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          persist-credentials: false
+
+      - name: Download and validate the SoryOS build packages
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SOURCE_RELEASE_TAG: ${{ inputs.source_release_tag }}
+        run: |
+          set -euo pipefail
+          case "$SOURCE_RELEASE_TAG" in soryos-pkgs-[A-Za-z0-9._-]*) ;; *) echo 'invalid SoryOS source release tag' >&2; exit 1 ;; esac
+          mkdir -p "$RUNNER_TEMP/soryos-debs"
+          gh release download "$SOURCE_RELEASE_TAG" --repo SoryOS-org/SoryOS --pattern '*.deb' --dir "$RUNNER_TEMP/soryos-debs"
+          shopt -s nullglob
+          files=("$RUNNER_TEMP"/soryos-debs/*.deb)
+          ((${#files[@]} > 0))
+          declare -A seen=()
+          for file in "${files[@]}"; do
+            package=$(dpkg-deb -f "$file" Package)
+            arch=$(dpkg-deb -f "$file" Architecture)
+            case "$package" in
+              lordos|lordos-hwdata|lordos-themes|lordos-rclone|lordos-machines|lordos-databases) ;;
+              *) echo "unexpected package in SoryOS build release: $package" >&2; exit 1 ;;
+            esac
+            case "$arch" in amd64|arm64|all) ;; *) echo "unexpected architecture: $arch" >&2; exit 1 ;; esac
+            key="$package:$arch"
+            [[ -z "${seen[$key]:-}" ]] || { echo "duplicate package architecture: $key" >&2; exit 1; }
+            seen[$key]=1
+          done
+          for package in lordos lordos-hwdata lordos-themes lordos-rclone lordos-machines lordos-databases; do
+            found=0
+            for key in "${!seen[@]}"; do [[ "$key" == "$package:"* ]] && found=1; done
+            ((found)) || { echo "required SoryOS package missing: $package" >&2; exit 1; }
+          done
+
+      - name: Create the SoryOS APT package release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RELEASE_TAG: ${{ inputs.release_tag }}
+          SOURCE_RELEASE_TAG: ${{ inputs.source_release_tag }}
+        run: |
+          set -euo pipefail
+          case "$RELEASE_TAG" in soryos-local-[A-Za-z0-9._-]*) ;; *) echo 'release tag must start with soryos-local-' >&2; exit 1 ;; esac
+          gh release view "$RELEASE_TAG" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1 && {
+            echo "release $RELEASE_TAG already exists; refusing to overwrite an immutable snapshot" >&2
+            exit 1
+          }
+          gh release create "$RELEASE_TAG" --repo "$GITHUB_REPOSITORY" --draft \
+            --title "SoryOS packages $RELEASE_TAG" \
+            --notes "SoryOS-built Debian packages from ${SOURCE_RELEASE_TAG}. Uploaded here so the soryos-apt repository owns these package assets."
+          gh release upload "$RELEASE_TAG" --repo "$GITHUB_REPOSITORY" "$RUNNER_TEMP"/soryos-debs/*.deb
+          gh release view "$RELEASE_TAG" --repo "$GITHUB_REPOSITORY" --json isDraft,assets --jq '
+            if .isDraft and ([.assets[].name] | length > 0) then "draft-ok" else error("package assets missing") end
+          ' >/dev/null
+          gh release edit "$RELEASE_TAG" --repo "$GITHUB_REPOSITORY" --draft=false
+
+      - name: Summarize published packages
+        env:
+          RELEASE_TAG: ${{ inputs.release_tag }}
+        run: gh release view "$RELEASE_TAG" --repo "$GITHUB_REPOSITORY" --json url,assets --jq '"Published " + (.assets | map(.name) | join(", ")) + " to " + .url' >> "$GITHUB_STEP_SUMMARY"
