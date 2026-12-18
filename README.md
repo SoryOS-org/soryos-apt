@@ -86,10 +86,9 @@ node --test tests/worker.test.mjs
 
 `repo.mjs` creates normal APT metadata over `.deb` files in the local `pool/`.
 Private signing keys and generated package files must remain outside Git. The
-fixture tests validate the local index format; the Worker tests validate both
-routes and metadata forwarding. A real `apt update` / `apt install` test still
-requires a deployed Worker and GitHub Release. The signed metadata and package
-release are already published.
+fixture tests validate local index generation, and the Worker tests validate
+routing and metadata forwarding. The CI `apt-integration` job runs `apt update`
+and installs `lordos-hwdata` inside Debian 13 through the deployed gateway.
 
 ## GitHub Pages metadata
 
@@ -102,13 +101,13 @@ package SHA256 values. The workflow completed successfully on 2026-12-17;
 rerun **Publish SoryOS APT metadata to GitHub Pages** after publishing each new
 package release.
 
-The indexes retain LordOS's valid archive signature and package metadata. The
-checked-in inventory is planning data (`signatureVerified: false`); publishing
-always refreshes it and verifies the signature in GitHub Actions. GitHub Pages
-serves the metadata but cannot route package downloads by `Filename`. Deploy
-the Cloudflare Worker with **Test and deploy SoryOS APT gateway**, record its URL, then
-pass a real `apt update` and package download/install test through it before
-changing `packaging/apt/lordos.sources`.
+The indexes retain LordOS's archive signature and package metadata. The checked-in
+inventory is planning data (`signatureVerified: false`); publishing refreshes it
+and verifies the signature in GitHub Actions. GitHub Pages serves metadata; the
+Worker routes package downloads by `Filename`. APT integration passed on Debian
+13 in CI. The SoryOS system package source change is prepared for version
+`0.8.10.2`; existing installations continue using LordOS until that package is
+built and published.
 
 The root `apt/` directory remains the existing third-party application
 catalog. This `soryos-apt/` directory is the planned Debian package repository
