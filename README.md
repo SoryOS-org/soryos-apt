@@ -1,6 +1,6 @@
 # SoryOS APT workspace
 
-This directory contains the local SoryOS APT tooling and planned download
+This repository contains the SoryOS APT tooling and the deployed download
 gateway. It does not replace the existing `apt/` application catalog. Package
 names and versions stay as published by LordOS so existing SoryOS dependencies
 remain compatible.
@@ -9,7 +9,7 @@ remain compatible.
 
 - APT metadata and the public archive key belong on the separate GitHub Pages
   site (`soryos-apt-pages`).
-- Ordinary `.deb` files are intended as GitHub Release assets.
+- Ordinary `.deb` files are published as immutable GitHub Release assets.
 - `lordos-llm-qwen3-1.7b` and `lordos-llm-qwen3-4b` stay at their current
   LordOS APT download paths for now.
 - A Cloudflare Worker provides one APT base URL. Relative `Filename: pool/...`
@@ -18,14 +18,13 @@ remain compatible.
   Thus APT does not add LordOS as a second repository or take ordinary updates
   from it.
 
-The Worker streams metadata from Pages and redirects package requests. It does
-not buffer package bodies. `worker/wrangler.toml` points at the public Pages
-site. The metadata site is deployed; the Worker still needs its first deployment.
-The **Test and deploy SoryOS APT gateway** workflow in this repository runs both
-tests on every push. Manually dispatch it from `main` to deploy after the tests
-pass. Add repository secrets `CLOUDFLARE_API_TOKEN` and
-`CLOUDFLARE_ACCOUNT_ID`; the token needs permission to deploy Workers in the
-target Cloudflare account.
+The Worker streams signed metadata from GitHub Pages and redirects package requests;
+it does not buffer package bodies. It is deployed at
+`https://soryos-apt-gateway.soryos621.workers.dev/`. The **Test and deploy SoryOS
+APT gateway** workflow runs unit tests and a Debian 13 integration check on each
+push. The integration check verifies the signed index with APT and installs
+`lordos-hwdata` through the gateway. Manual deployments from `main` require the
+repository secrets `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID`.
 
 ## Upstream inventory and transfer
 
