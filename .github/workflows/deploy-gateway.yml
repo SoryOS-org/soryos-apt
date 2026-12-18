@@ -55,6 +55,19 @@ jobs:
       - name: Verify signed index and install a mirrored package
         run: |
           apt-get update
+          apt-get download \
+            lordos=0.8.10.2 \
+            lordos-hwdata=2026.12.06 \
+            lordos-themes=0.8.10.2 \
+            lordos-machines=0.8.10.2 \
+            lordos-databases=0.8.10.2 \
+            lordos-rclone=1.75.2-1
+          for package in lordos_0.8.10.2_amd64.deb lordos-hwdata_2026.12.06_all.deb \
+            lordos-themes_0.8.10.2_all.deb lordos-machines_0.8.10.2_amd64.deb \
+            lordos-databases_0.8.10.2_amd64.deb lordos-rclone_1.75.2-1_amd64.deb; do
+            test -s "$package"
+            dpkg-deb --field "$package" Version
+          done
           apt-get install -y --no-install-recommends lordos-hwdata
           test "$(dpkg-query -W -f='${Status}' lordos-hwdata)" = "install ok installed"
 
