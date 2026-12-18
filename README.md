@@ -73,6 +73,15 @@ all assets match. A failed run leaves the release as a draft so the workflow
 can resume without overwriting already verified assets. The transfer is about
 13.8 GiB for the current captured package set and can take several hours.
 
+Packages rebuilt by SoryOS use a separate immutable release in this repository.
+Run **Publish SoryOS-built Debian packages** with the SoryOS build release tag
+and a new `soryos-local-*` tag. The workflow validates the package names and
+architectures, then publishes those `.deb` assets here. Run the Pages metadata
+workflow with that package release tag so the SoryOS suite indexes the new
+versions and its asset map serves the files from this repository. The existing
+LordOS mirror release stays intact; the two Qwen model packages continue to
+use LordOS URLs.
+
 ## Local repository prototype
 
 ```sh
@@ -92,8 +101,9 @@ and installs `lordos-hwdata` inside Debian 13 through the deployed gateway.
 
 ## GitHub Pages metadata
 
-The package payloads are published in the immutable release
-`apt-mirror-2026.12.17-1` in `SoryOS-org/soryos-apt`. The separate public
+The mirrored package payloads are published in the immutable release
+`apt-mirror-2026.12.17-1` in `SoryOS-org/soryos-apt`; SoryOS-built updates use
+their own `soryos-local-*` releases in the same repository. The separate public
 `SoryOS-org/soryos-apt-pages` repository deploys the signed upstream
 `InRelease` and `Packages.gz` indexes, the public LordOS archive keyring, and
 an asset map after verifying every published Release asset against the signed
@@ -107,7 +117,7 @@ and verifies the signature in GitHub Actions. GitHub Pages serves metadata; the
 Worker routes package downloads by `Filename`. APT integration passed on Debian
 13 in CI. The SoryOS system package source change is prepared for version
 `0.8.10.2`; existing installations continue using LordOS until that package is
-built and published.
+installed.
 
 The root `apt/` directory remains the existing third-party application
 catalog. This `soryos-apt/` directory is the planned Debian package repository

@@ -81,5 +81,6 @@ jobs:
 
       - name: Summarize published packages
         env:
+          GH_TOKEN: ${{ github.token }}
           RELEASE_TAG: ${{ inputs.release_tag }}
         run: gh release view "$RELEASE_TAG" --repo "$GITHUB_REPOSITORY" --json url,assets --jq '"Published " + (.assets | map(.name) | join(", ")) + " to " + .url' >> "$GITHUB_STEP_SUMMARY"
