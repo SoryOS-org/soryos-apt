@@ -22,8 +22,12 @@ const owner = 'SoryOS-org';
 const repo = 'soryos-apt';
 const base = 'https://lordos.org/apt/';
 const indexFiles = [
+  'main/binary-amd64/Packages',
   'main/binary-amd64/Packages.gz',
+  'main/binary-amd64/Packages.xz',
+  'main/binary-arm64/Packages',
   'main/binary-arm64/Packages.gz',
+  'main/binary-arm64/Packages.xz',
 ];
 
 if (!inventory || inventory.signatureVerified !== true) throw new Error('verified LordOS inventory required');
