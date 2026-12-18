@@ -31,9 +31,36 @@ jobs:
       - name: Test local APT repository generation
         run: sh tests/local-repo.sh
 
+  apt-integration:
+    runs-on: ubuntu-24.04
+    container: debian:trixie
+    steps:
+      - name: Install APT test tools
+        run: |
+          apt-get update
+          apt-get install -y --no-install-recommends ca-certificates curl
+
+      - name: Configure the SoryOS APT gateway
+        run: |
+          curl -fsSL https://soryos-org.github.io/soryos-apt-pages/keyrings/lordos-archive-keyring.gpg \
+            -o /usr/share/keyrings/lordos-archive-keyring.gpg
+          cat > /etc/apt/sources.list.d/soryos.sources <<'SOURCES'
+          Types: deb
+          URIs: https://soryos-apt-gateway.soryos621.workers.dev/
+          Suites: stable
+          Components: main
+          Signed-By: /usr/share/keyrings/lordos-archive-keyring.gpg
+          SOURCES
+
+      - name: Verify signed index and install a mirrored package
+        run: |
+          apt-get update
+          apt-get install -y --no-install-recommends lordos-hwdata
+          test "$(dpkg-query -W -f='${Status}' lordos-hwdata)" = "install ok installed"
+
   deploy:
     if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main'
-    needs: test
+    needs: [test, apt-integration]
     runs-on: ubuntu-24.04
     steps:
       - name: Check out APT repository
