@@ -25,7 +25,7 @@ Ordinary `.deb` assets are hosted in immutable releases of `SoryOS-org/soryos-ap
 
 ## Publishing
 
-The `Publish SoryOS APT metadata to GitHub Pages` workflow fetches and verifies the upstream package metadata, maps immutable release assets, optionally merges a SoryOS-built package release, signs the `soryos-stable` suite, and deploys the Pages artifact. It also copies the editorial site (`index.html`, `assets/`, `docs/`, `en/`) into that generated artifact. Preserve that copy step when editing the workflow.
+The `Publish SoryOS APT metadata to GitHub Pages` workflow fetches and verifies the upstream package metadata, maps immutable release assets, optionally merges a SoryOS-built package release, signs the `soryos-stable` suite (including merged release notes), and deploys the Pages artifact. It also copies the editorial site (`index.html`, `assets/`, `docs/`, `en/`) into that generated artifact. Preserve that copy step when editing the workflow.
 
 Run the workflow after publishing new package assets. Use the matching immutable mirror release tag for `release_tag`; provide a `soryos-local-*` tag as `package_release_tag` when publishing locally rebuilt SoryOS packages. Workflow signing secrets are configured in GitHub Actions and must never be placed in this repository.
 

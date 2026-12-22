@@ -1,0 +1,706 @@
+Package: lordos
+Version: 0.8.10.3
+Notes:
+ .
+ Current SoryOS beta build: **0.8.10.3** (the version in `package.json`), published as signed core `.deb` packages from the packages-only release workflow (no ISO built for this version). Earlier LordOS release entries below are retained as project history.
+ .
+ ### Fixed
+ .
+ - **APT updates use the SoryOS gateway.** The `lordos` package now configures the signed stable
+   archive through the deployed SoryOS APT Worker and migrates only the previous default LordOS URL
+   on upgrade, preserving `Enabled: no` and other local source edits. Debian 13 CI verified signed
+   `apt update` and installed `lordos-hwdata` through the gateway. The two Qwen model packages still
+   download from LordOS.
+ .
+ - **microG's switch, from QA's real clicks on VM 156 (ws239).**
+   - **Off removes microG or says it didn't (M-3):** the job now tries both removals whatever the first gave; Android is
+     restarted after the choice goes off whatever the removal gave (the gate goes to 0 at once); the card says what is
+     true in its own place ("microG is off: no app trusts it any more. Still installed: …") and lists what is left with
+     Remove, which runs the removal again. The card is offered only when the installed lord-droid says it can remove
+     microG Companion (its new `lord-droid-caps:` line; lordos-bridge-android with the removal, LordOS-bridge `b902134`).
+   - **A microG job no longer stalls (M-1):** it holds Android busy for its whole run (the lifecycle froze Android ~10 s
+     into the download when no Android window was open); a failure is said in the card.
+   - **Update microG (M-2)** installs only what is older than microG's newest and says "microG is up to date" otherwise;
+     a failed update (`installUnconfirmed` included) is said.
+   - Tests: `astore-test` (both removals tried, the up-to-date check), `android_microg_model_test.mjs` (what is left, each
+     outcome), `android_sys_model_test.mjs` (microG's job keeps Android from freezing), and the scene
+     `settings_microg_scene`. New strings in all 35 languages.
+ .
+ - **An account's Android sweep fails closed (automated security review of PR #418).** When removing a user, or creating
+   one whose uid was used before, can't remove all of that uid's old Android (its unit won't stop, a folder can't go),
+   the admin helper leaves root's marker `/var/lib/lordos/android/.<uid>.leftover` (0600). While it is there,
+   `android-start` and `android-microg on` run the sweep again first and refuse (`android.leftovers`) until it finishes,
+   and the Store's install and removal refuse; `android-microg off` always works. The microG choice is always cleared
+   first. Tests in `droid-admin-test` (the marker left, start/microG/removal refused, the next start sweeping and
+   starting). The message in all 35 languages.
+ .
+ ### Added
+ .
+ - **The Store's "Vendor apps" origin: official vendor APKs (in development; C1–C8 approved by the maintainer on
+   2026-12-08, on by default; LordOS-bridge `docs/proto/store-commercial-design.md`).** A third origin in the Android
+   section, next to F-Droid and IzzyOnDroid ("Apps de fabricantes" in Spanish and Portuguese; named apart from the
+   Store's existing "Commercial" collection in every language whose word for it was the same; the id stays
+   `commercial`), for apps whose vendors publish the APK on their own servers. LordOS never hosts an APK.
+   - **The signed list** (`https://lordos.org/android/commercial-<arch>.json` + `.json.sig`, `<arch>` `amd64` now): base64
+     Ed25519 over the exact bytes with the release key, checked in C before a byte is parsed (`droidstore/acomm.c`); then
+     `format` 1, `kind` `lordos-android-commercial`, `arch` this machine's, `sdk` 36, every field's grammar (hosts
+     without ports or addresses, their last label letters only so no numeric form such as `0x7f.1` passes; paths without
+     `.`/`..` segments or encoded dots and slashes; texts without control, bidi or invisible characters (line and
+     paragraph separators, zero-width and word joiners, BOM, tags, Hangul fillers); summaries in en/es/pt at least, only
+     ever read in a language LordOS knows (`zh-Hans` falls back to English, never to an unchecked `zh` key); icons
+     ≤ 16 KiB PNG; microG's two packages refused), github entries tied to their own repository; the sequence must grow
+     (a replay is refused, `android.replay`; with the state file gone or corrupt the floor is the cached list's own
+     sequence when it still verifies, and a compiled minimum, `AC_SEQUENCE_MIN`, always holds) and an expired list is
+     still used but marked out of date. Kept in `~/.local/share/lordos/android/store/commercial/` and checked again in
+     full whenever it is read. Fields LordOS doesn't know (the list tool's citations) are ignored; unknown values of known
+     fields are refused.
+   - **`FQ_ACOMM` in `lord-fetch`** (C1–C6, `fetch/acget.c`, `acxchg.c`) on the existing Android store connector: the list
+     and its signature from the fixed address; a rule step whose regex (the closed dialect of `droidstore/acrule.c`: a
+     bounded backtracking matcher with a step budget, `{{1}}` compiled as a literal, one capture of
+     `[A-Za-z0-9._()+-]{1,80}` without `..`) runs inside the sandbox on the body (≤ 1 MiB) or on a 3xx's Location and
+     answers only the capture; a headers-only check for fixed URLs (Content-Length, Last-Modified, ETag); the APK
+     streamed into lord-server's file (≤ the entry's `max_size` ≤ 2 GiB). The only redirect is one 302 from a github.com
+     release download of the entry's repository to `release-assets`/`objects.githubusercontent.com`, checked by
+     lord-server. Every request is rebuilt by lord-server from the verified list; JavaScript never gives a host, path,
+     URL or regex. A fixed, generic browser-like User-Agent (some vendors answer 400 to a bare one), no cookie, no
+     identifier.
+   - **`lord-fdroid --apk-verify`** (C7, LordOS-bridge `store/fdroid/apk.c` bfcd64c): full v2/v3/v3.1 verification of
+     the signer Android 16 binds (RSA PKCS#1 v1.5 SHA-256/512, content digest, key = certificate), the proof-of-rotation
+     links, the native ABIs, as P/L/A/E lines that lord-server reads with its own strict parser.
+   - **The install decision** (`ac_decide`): the package is the entry's; the SDK-36 signer is a pinned current
+     certificate, or (a rotation newer than the list) the APK's proof-of-rotation starts with the list's whole lineage and
+     every link from its last certificate, a current one, up to the signer verified (with no lineage in the list: from a
+     current certificate). A rotation never forks from the retired original (found in the security review: with current
+     B, original A and lineage A, B, a new key X with a verified link A→X was accepted), and an unverified DSA link never
+     hands over; versionCode ≥ the list's floor and ≥ the installed one; minSdk ≤ 36; no native code
+     or this machine's ABI among its ABIs; size ≤ `max_size`; not revoked. The file's size and times must be unchanged between its hash and the
+     verification; then the unchanged `android-app-install` (sealed memfd, re-hash) does the rest. Errors
+     `android.noUpdateInfo`, `android.revoked`, `android.tooOld` and `android.otherOrigin` are new.
+   - **C8 `lord.android.store`:** `repos()` has a `commercial` row (with `expired`), `catalog()` its rows (vendor,
+     trademark owner, the download host as text, Google services, latest version, update, the installed file's SHA-256),
+     `install('commercial', pkg, 0)` installs the latest, `refresh(updates)`; vendors are asked about updates only on the
+     person's Refresh or when Store → Updates opens (at most every 6 hours), never by the daily refresh or at login.
+   - **The Store:** origin chips (All · F-Droid · IzzyOnDroid · Vendor apps) on the section's home; each commercial page
+     says "Official app by {vendor}", where the file comes from ("the vendor's own server; LordOS doesn't host or change
+     it"), the owner line only when the list names an owner ("{name} belongs to {owner}. LordOS is not affiliated with
+     {owner}.", never a trademark claim: for seven vendors the list's owner is the legal entity on their own legal page,
+     as they publish no trademark statement; the sources line keeps "other names are trademarks of their owners"), and "Notifications need Google services" / "Needs
+     Google services" (microG noted); the switch in the section's Settings is person-only and `handsDeny: 'never'`, as
+     install, update and remove. An app is updated only from the origin it was installed from, and lord-server
+     enforces it, not only the Store's page: the commercial job refuses an app F-Droid, IzzyOnDroid or microG's
+     repository installed, and the F-Droid/IzzyOnDroid job one the commercial origin installed (`android.otherOrigin`,
+     before anything is fetched; remove it first); a stale commercial record of an app installed elsewhere is dropped.
+     So the Store never offers that refused Install or Update: under an origin's chip each card is that origin's row
+     alone, and an app installed from another origin (from F-Droid or IzzyOnDroid under Vendor apps, or from Vendor apps
+     under F-Droid) says "Installed from {origin}" under its name, on its page too, with Open as its only button
+     (`androidmodel.js` `otherOrigin`, `originRows`; the line in all 35 languages, at the start side in right to left).
+     Every Store language has the new strings, and three that were no longer true (the subtitle "Free and verified", the sources line, the
+     settings text) were rewritten.
+   - **Tests:** `build/acomm-test` (the list: signatures, kinds, arch, sequence, expiry, every field, a fuzz; the matcher
+     against every rule shape of the draft, refusals, a catastrophic pattern on 1 MiB, NUL bytes; paths and hosts; the
+     redirect policy; `--apk-verify`'s answer and the decision; the real `lord-fdroid --apk-verify` on the bridge's
+     synthetic fixtures; the jobs over a stand-in `lord-fetch`: refresh, replay, wrong arch, a tampered cache, installs by
+     rule and over the GitHub hop, a hop elsewhere refused, downgrade, unrelated signer, update checks, the icon),
+     `build/acomm-fetch-test` (the exchange over a plain socket and `lord-fetch`'s refusals), `android_model_test`, and
+     the Store's headless scene with a made-up commercial list (en and ar; Ferry and Harbor, each installed from one
+     origin and seen under the other's chip; with F-Droid off, Harbor's card and page). The 28-entry list itself is built and signed
+     outside this change; not yet tried end to end.
+ .
+ - **microG through the Android store (in development; X10+, X11+ and M2 of LordOS-bridge `docs/proto/microg-eval.md`,
+   approved 2026-12-08; the three follow-ups the maintainer approved on 2026-12-08).** The microG card in Settings →
+   Android now appears once the Android store and a lord-droid that knows `--microg` are installed, and its switch works
+   end to end:
+   - **microG's own repository** (`https://microg.org/fdroid/repo`, entry signed by the pinned NOGAPPS certificate
+     `9bd06727…d14165`) is the store's third, internal source: never in the Store's repository list or catalog, fetched
+     only when the person turns microG on. Only `com.google.android.gms` and `com.android.vending` are read from it.
+   - **One job per switch** (`lord.android.store.microg(on)`, person-only like install): on, it installs microG Services
+     and Companion, newest compatible version each, and only then is the choice saved (`android-microg on`) and
+     Android restarted; off, the choice is cleared first, then the two apps the Store installed from microG's
+     repository are removed, then Android restarts.
+   - **M2, the source binding:** the two names are refused from F-Droid, IzzyOnDroid and `install()`; their APKs must be
+     signed with microG's certificate exactly (lord-server and, again, the admin helper's `android-app-install`), never
+     with what index-v2's `signer` field says (it lists the Google certificate microG presents).
+   - **Removing `com.android.vending`** (approved 2026-12-08: only that package, only when its signer is microG's, never
+     an image app): the admin helper finds the installed APK under the person's Android data
+     (`data/app/*/com.android.vending-*/base.apk`, no link followed, exactly one), has the sandboxed `lord-fdroid` read
+     its signer and asks lord-droid only when it is microG's; lord-droid (LordOS-bridge) still refuses a system copy.
+   - **An account that goes takes its Android with it:** once `userdel` succeeded (after the session is ended), and when
+     an account is created whose uid was used before, that uid's microG choice is cleared, its Android stopped (the
+     launcher's stop, else the unit's) and its Android data under `/var/lib/lordos/android` deleted, so a later account
+     with the same uid inherits neither (found in the microG security review). What can't be removed at creation is
+     said. The delete confirmation says that Android data goes even when the home folder is kept.
+   - **`lord.android.state().microgSupported`:** the installed lord-droid knows `--microg`; until then the card stays
+     hidden (an older lord-droid would refuse every start once the choice is on).
+   - **Update microG** (in its card while it is on) runs the same job again: the newest compatible versions from microG's
+     repository. A removal that can't start is said (the choice is off anyway).
+   - Vending's check refuses a hard link, a file over 128 MB and more than 16384 entries under `data/app`, stays on the
+     data's own mount, and `android.store.microg` is on Hands' person-only list.
+   - Store → Android apps → Settings names microG and opens its card. New strings in all 35 languages.
+   - **Checked on a TEST image with every microG piece built in** (LordOS-bridge round 15b, `boot-check.sh`): the gate
+     labelled `lordos_microg_prop`; gate 0 → gms and vending reported with microG's own certificate, gate 1 → with
+     Google's, GsfProxy never, Companion re-signed with another key never (either gate), gms installed at gate 0 then
+     trusted after a restart at gate 1; root and app uids can't change the gate; microG checked in with Google and logged
+     in to Google's push servers (no message delivered: no FCM sender in the test).
+   - Tests: `astore-test` (the source binding, the pin, the internal repository, a repository without microG's
+     packages), `fdroid-fetch-test` (microg.org), `droid-admin-test` (signer checks on install, vending's removal: none,
+     another key, two copies, a link; an account removed), `tests/android_microg_model_test.mjs`.
+ .
+ - **Android apps open from LordOS through the person's own control socket** (decision B, approved by the maintainer on
+   2026-12-08; LordOS-bridge `lordos-bridge-android`; here `server/src/droid/droidshare.c` `droidshare_verb`,
+   `ui/js_android.c`, `sdk/androidsys.js`; in development). The root supervisor of a running Android listens on
+   `/run/lordos-android/<uid>/ctl.sock` (the person's, 0600, peer uid checked) and serves only closed verbs (list, icon,
+   launch, info, share, share-targets, settings, resize), every argument checked again on the root side and every package
+   against Android's own app list. `lord-droid-wm` is its only client, so the launcher's Android entries, Files' share and
+   everything below need no Waydroid and no new root action.
+   - **The launcher entries follow Android:** `lord.android.sync()` runs `lord-droid-wm sync` when Android's launcher is up
+     and every 20 s while it runs (an unchanged list costs one request). Entries an older version wrote with
+     `/usr/bin/waydroid` are rewritten.
+   - **Settings → Android → Android apps** shows each app's version and an **App Info** button: Android's own App info
+     screen (permissions, storage, notifications, open by default) for that app (`lord.android.info`, person-only).
+   - **Android follows LordOS:** the language and region (as Android's locale; Android takes it at its next start), the
+     time zone, dark or light and the accent colour go to Android when its launcher comes up and on every change
+     (`lord.android.applySettings`, person-only; `androidsysmodel.js` `androidSettingsOf` keeps only values the root
+     side's grammar takes).
+   - **Hook N2: Android windows resize.** When the frame of an Android app's window gets a new size (the person dragging
+     a corner, a maximize), lord-server asks Android to resize that app's task to match once the size has settled for
+     400 ms (`wl.c` `droid_resize_note`, `lord-droid-wm resize`).
+   - **Checked end to end on test VM 148** (2026-12-08, LordOS 0.8.10.1+ws236 with lordos-bridge-android 0.0.2+ws236,
+     no `/usr/bin/waydroid` on the machine): Android's first start after a reboot; LordOS's own sync rewrote the old
+     Waydroid entries (Exec `lord-droid-wm launch`, versions, icons); a click on "Ajustes de Android" in the launcher
+     opened its window with LordOS's frame and Dock icon; dragging the frame's corner resized Android's task (921 × 576
+     → 700 × 421) and the app laid itself out again; App Info opened Android's App info screen; Android followed the
+     session (Spanish, es-AR, Buenos Aires time, dark mode, LordOS's accent); a connection from another user was
+     refused. The run found and fixed: Android's export behind root's 0700 folder, the loop driver not loaded at the
+     first start after boot (the "no free loop device" seen on VM 154), Settings' task affinity
+     (`com.android.settings.root`), a request to a paused Android waiting 35 s, and the lifecycle freezing a new boot
+     after an unseen restart.
+   - Tests: `build/droidshare-test` (the verbs' grammar: locale, time zone, settings, sizes, installed packages),
+     `tests/android_sys_model_test.mjs` (locale tags, the settings sent), LordOS-bridge `build/ctl-test` (the socket:
+     grammar, a fuzz, peer credentials, refused and slow requests, the worker limit, links in Android's export).
+ .
+ ### Changed
+ .
+ - Site and README: the arm64 downloads (the arm64 live ISO, the Raspberry Pi 5 image and the arm64 package) point at 0.8.10.1-beta, published for arm64 on 13 December 2026; the FAQ names 0.8.10.1 as the latest release.
+ - **Settings → Android: the switch is for x86-64 PCs only, for now** (`sdk/androidsysmodel.js` `androidArchOk`,
+   `sdk/androidsys.js` `androidSupported`, `apps/settings/Android.jsx`; in development). LordOS's Android images and the
+   `lordos-bridge-android` package are built for x86-64 only, so on any other computer (a Raspberry Pi, arm64) "Turn on
+   Android apps" stays off and the page says "Android apps need a 64-bit PC (x86-64) for now" (all 35 languages).
+   `turnOnAndroid` refuses there too, before anything is downloaded or installed; an unknown architecture counts as not
+   supported. Tests: `tests/android_sys_model_test.mjs` (x86_64 allowed; aarch64, arm64, armv7l, i686 and unknown
+   refused).
+ - **Settings → Android: Start Android when it is stopped** (`apps/settings/Android.jsx`; in development). With
+   Android on but stopped, the page showed "Not running" with no way to start it and no apps (the maintainer's PC,
+   ws233). It now has a **Start Android** button, the same on-demand start as opening an Android app (`ensureAndroid`,
+   the closed `android-start` action), and says "Starting Android…" meanwhile (all 35 languages).
+   The page also lists the Android apps (icon, name, Open) and has **Open Android settings**, which opens Android's own
+   Settings app in a window of its own through the same path as the launcher; the bridge names that entry "Android
+   settings" and hides Android's private space ("Add"). Both open apps through each entry's `lord-droid-wm launch`, which
+   still needs the person-to-root step that isn't approved yet (LordOS-bridge packaging/README.md, "Known gap").
+ .
+ - **Release notes for `lordos-bridge-android`** (`tools/release/apt-repo.sh` header, `docs/RELEASING.md`
+   "lordos-bridge-android"): it is built in LordOS-bridge with `packaging/lordos-bridge-android/build.sh --lordos-min
+   <release>`, goes into both `apt-repo.sh build staging|live` lines next to `lordos`, amd64 only.
+ .
+ ### Fixed
+ .
+ - **Android apps: four minor findings of the third end-to-end run on a real VM (ws239)** (in development).
+   - **A card's error was cut.** On the Store's search, home and category cards, the reason a failed install gives
+     ("Android is not running. Start it in Settings and try again.") sat in the name's narrow column between the icon and
+     the button: five lines on a narrow card, the last one cut. It now goes under the card's whole row, at the card's
+     full width, wrapped and never cut; the category stays under the name (`apps/store/androidpages.js` `CardFailure`,
+     `textAlign: 'start'`, mirrored in right to left). Test: `tests/android_store_scene` checks that the reason lies under
+     the row, at the card's full width and whole inside the card (en, ar and es).
+   - **Hands' refusal on Install and Remove said nothing of them.** An agent's click on the Store's Install, Update or
+     Remove (Android apps included) got the generic "this place is the person's own (Passwords, Settings > AI >
+     Hands, a permission or password prompt)", so the agent couldn't tell the person which step was theirs. The
+     `person-only` sentence now names the Store's install, update and removal as only the person's to press, says that
+     nothing was done, and asks the agent to hand off naming the app and the button (`hands.c` `hands_error_text`; the
+     agent-facing sentences are LordOS's own English, as every refusal; no person-facing text changed). Test:
+     `hands-test`.
+   - **F4 didn't open the launcher over an Android window.** The key went to Android, while the Dock's icon worked. In
+     Flow and the Cube (whose launcher is F4) F4 alone is now LordOS's while an Android app's window has the keyboard:
+     the window is known by its client's security context (engine `lordos.android`), never by its app id, and the take
+     is a fixed entry in `keygrab.c` (`keygrab_match_android`), so its release goes to the shell too. Every other Linux
+     app still gets F4, Android still gets it with Alt, Ctrl or Shift, and Workspaces and Classic (where F4 alone is
+     nothing) change nothing. Test: `keygrab-test`.
+   - **A resized Android window's size wasn't kept.** Android answers the person's resize (hook N2) with a buffer of the
+     new size a moment later; window memory noted that as the app's own frame and, at its save 800 ms on, compared the
+     person's frame with it, found them equal and saved nothing. Whether a move or resize was the person's is now decided
+     when it ends, against the frame the window had right before it (`sdk/placemodel.js` `personMove`,
+     `personMoveCounts`), and the saved size reaches Android through the same N2 resize when the app opens again. An AI
+     agent's drag, resize or Super+arrow never counts as the person's (`sdk/windows.js` `personMoved`,
+     `lord.hands.injecting`). Test: `tests/place_model_test.mjs`.
+ .
+ - **Store → Android apps: the findings of the second end-to-end run on a real VM (ws237)** (in development).
+   - **The catalog shows after login without a refresh** (`sdk/androidstore.js`, `sdk/androidmodel.js` `catalogPending`,
+     `server/src/ui/js_androidstore.c`). After a login the Android section showed only its banner although Settings
+     counted 5103 F-Droid and 1401 IzzyOnDroid apps: `lord.android.store.catalog()` only queues the read of lord-server's
+     cache and answers `[]` at once, the Store took that as the catalog, and the job's "load" event was dropped in C
+     (`take()` skipped it) and ignored in JavaScript. `take()` now passes `load` events on, and the Store waits for one
+     (its pump runs meanwhile, 60 s at most) whenever the catalog comes back empty though a repository that is on was
+     fetched before; it shows "Loading…" until then, and an empty catalog only when there is nothing to read or the load
+     ended (a load that ended with no rows shows the empty catalog, not "Loading…" for ever; switching a repository asks
+     for the catalog anew, so an already fetched one's apps come back). The same event brings a new language's names,
+     summaries and categories: a language switch now asks for the catalog again (ws237 showed Spanish category names in
+     an Arabic Store). Scene: `tests/android_store_scene` (the made-up `catalog()` answers `[]` until its load event,
+     slower than the day's refresh, and again in a new language after `lord.text.setLanguage`; the old code showed no
+     card); test: `tests/android_model_test.mjs` (`catalogPending`, `awaitLoad`).
+   - **Opening an Android app while Android is stopped opens it** (`sdk/android.js` `launchAndroidEntry`,
+     `sdk/androidsys.js` `whenAndroidReady`, `sdk/androidsysmodel.js` `launchWait`/`relaunchStep`, `sdk/apps.js`,
+     `apps/androidstart`). The launcher ran the app's entry as soon as `android-start` answered (the unit started), 23 s
+     before Android's launcher was up; `lord-droid-wm` exited at once ("Android is not running (or paused)"), nothing
+     tried again, and the loading window ended in "couldn't start". The entry now runs only once
+     `lord.android.state()` says Android runs, isn't frozen and has its launcher up (180 s at most; an image that never
+     says so is tried anyway when that time is up), and gives up at once when Android stops meanwhile (3 s without it
+     after it was seen running, or a minute without it ever starting). `lord.apps.launch` only says that `lord-droid-wm`
+     started, so the entry runs again 15 s after each launch whose window hasn't mapped while Android is up, three
+     launches at most. The same path serves the launcher, the Dock, Search, the Store's Open and the loading window's Try
+     Again (which used to swallow a failure); the loading window waits as long (225 s) before it says it couldn't start,
+     and says so at once when the last try brought no window. A window that mapped at any time since the launch counts
+     (closed before the check, the app isn't launched again), and each app has one watcher however often it is clicked.
+     Tests: `tests/android_sys_model_test.mjs` (the wait with the NOTES' timings, a stop, a blink, never started, the
+     timeout, the tries); scene `tests/android_ux_scene` (no entry runs while Android's launcher is down, one once it is
+     up, none again after its window mapped and closed).
+   - **Android is not frozen under an app being opened** (`sdk/androidsysmodel.js`, `sdk/androidsys.js`). Twice in the
+     run, a thawed Android was frozen again 6 to 8 s later because the app's window took longer than the 5 s grace (its
+     framework was restarting), and Android's `am start` hung in the frozen cgroup. A launch now marks itself pending
+     (`launch` event, also when Android was already awake) and Android is neither frozen nor stopped until the app's
+     window maps, the launch gives up (`launch-end`), or `LAUNCH_HOLD_MS` (the whole wait and its tries, with room)
+     passes, so a window that never maps can't keep Android awake for ever. Tests: `tests/android_sys_model_test.mjs`
+     (a thaw and ticks at +5 s and +10 s with no window, its window, a failure, the cap, a warm launch).
+   - **Two Android apps opened at once each keep Android awake, and a click repeated while Android starts launches once**
+     (security review L1 and L2; `sdk/androidsysmodel.js`, `sdk/androidsys.js`, `sdk/android.js` `launchAndroidEntry`).
+     The pending-launch hold was one value for every app: app A's watcher ending (its window mapped) cleared the hold app
+     B's launch still relied on, and Android was frozen 5 s later under B's unmapped window (the ws237 bug again, with two
+     apps). Pending launches are now kept per package (`launches`: package → when); `launch-end` removes only that app's
+     entry, Android stays awake while any entry is younger than `LAUNCH_HOLD_MS` (each app's cap counted from its own
+     launch), and a new window ends the hold by itself only when a single launch was pending. Each click while Android
+     booted also ran its own wait and its own launch (three clicks, three launches): an app whose launch waits for Android
+     now gives a second click the same pending promise (no new launch, no new wait), and a click while its window hasn't
+     mapped yet runs nothing more (its watcher tries again itself); once its window was seen, a click opens it as before.
+     Tests: `tests/android_sys_model_test.mjs` (two apps, A ends and B still holds, both end, B's own expiry, per-app
+     expiry, an unknown `launch-end`, a new window with two pending); scene `tests/android_ux_scene` (three clicks while
+     Android's launcher is down: one launch, and a click with Android up before the app's window maps: none more; the old
+     code launched three times, then once more).
+   - **An install or removal waiting for Android fails at once when Android is stopped, and says so where the person
+     looks** (`server/src/droidstore/asjobs.c` `wait_android`, `server/src/ui/js_androidstore.c`,
+     `apps/store/androidpages.js`). With Android stopped from the menu bar during an install, the card stayed "Waiting
+     for Android" for the full 180 s and then went back to Install without a word; the reason was only on the app's own
+     page. The job now fails with `android.notRunning` 3 s after Android was seen running and then stopped
+     (`ASJ_GONE_S`), or when it hasn't started a minute after the wait began (`ASJ_START_GRACE_S`); a frozen Android
+     still counts as running (it is thawed for the job). The failure shows on the app's card (in red, where its category
+     was) on the home, in a category and in search results, and above Store → Installed's list (and the section's
+     Installed) for an app that has no row there, under its name. Tests: `tests/astore_test.c` (stopped while waiting:
+     `android.notRunning` within seconds and nothing sent to the admin helper; never started; frozen then ready goes
+     on); scene `tests/android_store_scene` (Offline, whose install fails that way).
+   - **A failed refresh says why in lord-server's log, and a timed-out connection is tried once more**
+     (`server/src/fetch/fetchspawn.c` `fetch_connect_why`, `server/src/droidstore/asjobs.c`). The session's first
+     F-Droid refresh failed after ~28 s (cause unknown; consistent with two addresses timing out at 15 s each) and left
+     no line anywhere: only lord-fetch's own errors were written, never a failed connection. Every way a download can fail now writes a line to
+     `compositor.log` ("android store: <host>/entry.jar: couldn't connect: <address>: no answer in 15 s (2 addresses
+     tried)", lord-fetch not starting, no answer, a refresh's final code per repository), and a refresh's
+     fetch (the signed entry and the index, not pictures or APKs) is tried once more when every address timed out.
+     The person still sees `android.net`. Tests: `tests/astore_test.c` (one timeout: tried again and works; two: no
+     third try).
+   - **The network error points at the right place, and Settings' search finds the firewall**
+     (`assets/locales/*/android.json` `err.net`, `assets/locales/*/settings.json` `keywords.privacy`). The Store sent
+     the person to "the Android store row in the Firewall", but that row is in Monitor → Network, and Settings' search
+     for "cortafuegos" or "firewall" found nothing although Settings → Privacy has App network access. The message now
+     names Monitor → Network in every language (each with Monitor's own names), and "firewall" and each language's word
+     for it find Privacy. Test: `tests/settings_search_test.mjs`.
+   - **Every anti-feature has its own words** (`sdk/androidmodel.js` `ANTI`, `assets/locales/*/android.json`). Tubular
+     showed the generic "Has a warning from its repository": IzzyOnDroid's index has two ids F-Droid's doesn't,
+     `NonFreeComp` ("Contains non-free components") and `SourceArchived` ("Its source code was archived: no more
+     updates"), now said plainly in all 35 languages (both indexes' `repo.antiFeatures` were checked on 2026-12-08).
+     Test: `tests/android_model_test.mjs`.
+ - **Store → Android apps: the findings of the end-to-end run on a real VM (ws235)** (in development).
+   - **Android is not frozen right after a Store install or removal** (`sdk/androidsysmodel.js`, `sdk/androidsys.js`).
+     The first Remove ended silently and the app stayed: the job ended while Android restarted a crashed service, and
+     the lifecycle froze Android 3 s later. Being busy now settles for a minute after it was last seen
+     (`BUSY_SETTLE_MS`), and a Store job that starts and ends between two ticks counts too (a `busy` event); a busy past
+     `BUSY_LIMIT_MS` (below) no longer renews it. Tests:
+     `tests/android_sys_model_test.mjs`.
+   - **A failed Android install or removal says why on Store → Installed** (`apps/store/index.jsx`,
+     `apps/store/androidpages.js`). That page never showed the Android jobs' outcome; each Android row now has it
+     under it (`android.err.*` in red, or the done line), and the outcome of an app whose row isn't listed any more
+     ("Catima was removed") shows above the list. Scene: `tests/android_store_scene` (Stuck, whose removal Android
+     refuses).
+   - **No ghost row after a removal** (`sdk/androidstore.js`, `sdk/androidmodel.js` `goneAdd`/`goneAfter`,
+     `apps/store/index.jsx`). Android's launcher entry goes only on lord-droid-wm's next pass, so Store → Installed kept
+     the removed app with a generic icon and Open. A removal Android confirmed now hides the app's rows at once (in the
+     section and in Store → Installed) until its entry is gone or 10 minutes pass, the launcher's entries are read again
+     every 5 s meanwhile, and `lord.android.sync()` (PR #389's control socket) is asked after every confirmed install or
+     removal. lord-server already drops the
+     Store's own record (`installed.tsv`) on a confirmed removal. Tests: `tests/android_model_test.mjs`, the scene.
+   - **An app's page shows its pictures at once** (`sdk/androidstore.js`, `sdk/androidmodel.js` `assetEnqueue`,
+     `apps/store/androidpages.js`, `server/src/droidstore/asjobs.c`). Each search keystroke queued card icons that were
+     never taken back, and lord-server fetched them one at a time (about 1.2 s each), so an opened page waited behind
+     hundreds of them. A card that leaves the screen now takes its icon out of the queue, a page's icon and screenshots
+     go first (and may start while three card icons are under way), and lord-server fetches up to four pictures at a
+     time (`ASJ_ASSET_WORKERS`), each still its own lord-fetch, only paths from the checked catalog, size and SHA-256
+     checked as before. Tests: `tests/android_model_test.mjs`, `tests/astore_test.c` (three in parallel, a changed one
+     still refused, no `.part` left).
+   - **Android apps' lines in the person's language** (`sdk/apps.js`, `sdk/androidmodel.js` `androidCommentKey`).
+     lord-droid-wm's English "Android app (<package>)" showed under every Android row; LordOS now says it in the
+     person's language (the system search, About and the launchers' search too), an app's own comment stays, and Store →
+     Installed shows the catalog's summary when it knows the app (all 35 languages).
+   - **Android categories in the person's language** (`sdk/androidmodel.js` `categoryName`). IzzyOnDroid's index names
+     its categories in English only, so Automation, Food, Games, Money, Push and Office stayed English in Spanish. When
+     the index has no translation, LordOS's own name is used for F-Droid's classic category ids (27, all 35 languages);
+     an index's own translation still comes first, and an unknown id keeps the index's English.
+   - **`android-app-install` and `android-app-remove` leave a trace** (`server/src/droid/droid_admin.c`).
+     `/var/log/lordos/admin.log` gets one line per request (once its arguments passed) and one per answer: the
+     package, the versionCode and the answer's code, never a hash, a path or a raw argument. Test:
+     `tests/droid_admin_test.c`.
+ - **Android lifecycle, from the review of PR #384** (`sdk/androidsysmodel.js`, `sdk/androidsys.js`, `sdk/android.js`,
+   `server/src/droid/droid_admin.c`; in development). Busy (an install) no longer keeps Android from idling for more than
+   15 minutes in a row (`BUSY_LIMIT_MS`), whatever says it (lord-droid's `busy=` line or a Store job); the Store's jobs
+   are read again on every lifecycle tick, so a finished job is never left "busy". The x86-64 limit is now also on the
+   root side: `android-binder`, `android-image-get`, `android-image-install` and `android-start` answer
+   `android.unsupportedArch` on any other computer before running anything (all 35 languages). `droid-admin-test` no
+   longer depends on the caller's umask.
+ .
+ - **Android was frozen while it started or installed an app** (`sdk/androidsysmodel.js`, `sdk/androidsys.js`,
+   `sdk/android.js`, `server/src/droid/droid_admin.c`, `server/src/ui/js_droidsys.c`; in development). The lifecycle froze
+   Android 5 s after "no Android window" even while it was still booting (before its launcher was up, so before the app's
+   own window could map) or running an install: on the maintainer's PC (ws233) it froze a fresh start and a `pm install`.
+   Now it is never frozen before the launcher is up and 30 s more (`START_GRACE_MS`; the idle grace counts from then at
+   the earliest; a launcher never seen up counts as up 10 minutes after the start, `BOOT_LIMIT_MS`; a launcher seen up and then down is a new start, found on VM 148 when Android was restarted between two looks), and a start that
+   maps no window (Settings' Start, a launch that failed) idles like a closed window instead of running for ever. It is
+   also never frozen or stopped while Android says it is busy: lord-droid's state file `busy=install`, or a running
+   Android install or removal job of the Store's source. Since the Store's Android section (#391) lord-droid
+   writes `busy=install` while an app installs; a `pm install` run by hand is covered only by the start grace. `lord.android.state()` gains `ready` (the state file's `launcher_s=` is a
+   number >= 0; lord-droid writes -1.00 until the home screen runs) and `busy` (only the word `install` is taken), read
+   with the same root-owned, no-link checks as `shared`. Tests: `tests/android_sys_model_test.mjs` (booting, the start
+   grace, busy, readySince cleared on a stop or a reboot) and `build/droid-admin-test` (`launcher_s` and `busy=` grammar,
+   one read of the state file, a link never followed).
+ .
+ - **Tests: `webcalls-check` on a GPU without 3D** (`server/tests/webcalls_check.c`, `webcalls_check.py`; in
+   development). With WPE WebKit `+4.4` the CI runner (PROXMOX2's VM 131, QEMU's 2D virtio-gpu) failed the loopback call:
+   1 video frame sent of about 70. Not a `+4.4` regression and not a problem for web-app calls: WebKit's headless display
+   takes the first render node, and there Mesa's GBM is `kms_swrast`, which can't allocate on a render node
+   (`DRM_IOCTL_MODE_CREATE_DUMB`: permission denied), so the page drew its first frame and no other
+   (`requestAnimationFrame` ran twice in 5 s; the same on `+2`, whose build has no WebRTC, so the loopback was skipped
+   there and the check looked green). lord-web never takes that path: on a 2D virtio-gpu its EGL on lord-server's display
+   fails and it uses shared memory with `LIBGL_ALWAYS_SOFTWARE=1` (VM 152's log, 0.8.10.1 test build with `+4.4`:
+   "platform backend (WPE WebKit 2.54.3), shared memory"). `webcalls-check` now decides as lord-web does
+   (`headless_gpu`): each render node is asked for a 64×64 GBM buffer (libgbm opened at run time, no new link); none can →
+   `LIBGL_ALWAYS_SOFTWARE=1` (WebKit then uses no DRM device); only a later one can → `WPE_DRM_DEVICE`; a working GPU, no
+   `/dev/dri` (the WebKit build's chroot) or a given variable → unchanged. It prints the choice (`gpu: ...`). Checked on
+   VM 131 with `+4.4`: VP8 77, VP9 73, H.264 69 frames sent and 63 to 70 shown by `<video>` (before: 1 and 0); with
+   `--webrtc --dip --bare-engine` too; on the development machine both render nodes (iris, radeonsi) allocate, so nothing
+   changes there.
+ .
+ - Community themes: Machines and Databases no longer vanish from a community theme's launcher. Asking whether their
+   programs are installed (`lord.sql.available`, `lord.vm.available`, a yes or no) was refused under the theme's policy, so
+   they counted as not installed; `community-theme-headless`'s okminimal case failed on it.
+ .
+ ### Added
+ .
+ - **Store → Android apps: F-Droid and IzzyOnDroid, verified and installed into LordOS's own Android (in development;
+   approved by the maintainer on 2026-12-07, hooks X7, X10, X11, X12, and on 2026-12-08, the install path with two
+   hardenings; `AGENTS.md` "Android apps in the Store").** The Store's "Android apps" section (until now "Soon") lists
+   free apps from F-Droid and IzzyOnDroid, both on by default and switchable in the section's settings; no other
+   source, no F-Droid app and no re-skin of it. The bottom line credits both sources and says Android is a trademark of
+   Google LLC.
+   - **Catalog:** lord-server fetches each repository's `entry.jar` and `index-v2.json` with `lord-fetch` (`FQ_FDROID`,
+     a connector of its own and the firewall row "Android store", only the two repositories' own hosts, no mirrors,
+     size caps) and reads them with **`lord-fdroid`**, a new sandboxed helper (`server/src/droidstore/`, libc only,
+     `sandbox_apply_helper()`, RSA through LordOS's own `pkg/crypto.c`): the signature against F-Droid's and
+     IzzyOnDroid's pinned certificates, the index by the size and SHA-256 the signed entry names, an older index refused
+     (anti-rollback). lord-server checks every line again. Icons, screenshots and APKs are only files the checked index
+     names, kept when their size and SHA-256 match. Everything lives in `~/.local/share/lordos/android/store/`, which
+     `lord.fs` can't write.
+   - **The section** (`apps/store/androidpages.js`, `sdk/androidstore.js`, `sdk/androidmodel.js`): home, search,
+     categories in the person's language, and each app's page with its description, screenshots, version and size,
+     permissions in plain groups, anti-features said plainly ("Shows ads", "Tracks you", …), the source ("From
+     F-Droid" / "From IzzyOnDroid"), its source code link, and whether it runs on this computer (x86-64 or no native
+     code, Android 16 or older; ARM-only apps are marked "Won't run on this computer" for now). Install, Open, Update and
+     Remove with progress (downloading, verifying, waiting for Android, installing) and plain errors. Store →
+     Installed has an "Android apps" chip with each app's green-A icon, version and Open / Update / Remove; Store →
+     Updates lists Android apps with a newer version. All 35 languages; right to left.
+   - **Install:** lord-server downloads the APK, checks its size and SHA-256 against the signed index, and runs
+     `lord-fdroid --apk`, which reads the APK's own package name, version and signing certificate: all three must equal
+     the index. Then the new closed admin action **`android-app-install`** reads the file once into a sealed memory file,
+     checks its SHA-256, re-checks the APK in the sandbox (as the person, not as root) and hands that same sealed copy to
+     `lord-droid app install`, which installs it inside Android with no shell and counts it only when Android reports
+     that version. **`android-app-remove`** removes an app; Android's own apps can never be removed.
+   - **The signer:** `lord-fdroid --apk` reports the certificate Android 16 itself checks (an APK Signature Scheme v3.1
+     signer for newer Android, else v3, v2 or v1) and the older certificates of its proof-of-rotation lineage whose links
+     it could verify; the index's signer must be one of them. An APK whose signers (any v3/v3.1 SDK range, v2, v1) are
+     not all that certificate or one of its lineage is refused.
+   - **Person-only:** install, update, remove and the source switches need a real click of the person in the Store;
+     an AI agent, Hands or Alma is refused, in the Store and in lord-server.
+   - **Tests:** the reader's fixtures and fuzz cases offline, `lord-fdroid --apk` on real F-Droid and IzzyOnDroid APKs,
+     admin refusal tests (bad arguments, links, another owner, a wrong size or hash, a file rewritten after the read),
+     `FQ_FDROID`'s request rules, the model tests and a headless Store scene in left-to-right and right-to-left.
+ .
+ - **microG for Android apps, opt-in and off by default (in development; approved by the maintainer on 2026-12-08;
+   LordOS-bridge `docs/proto/microg-eval.md`, exceptions M1–M7).** microG (microg.org, a third-party, free replacement
+   for Google Play services) gives apps that need them push notifications, maps and the location API. It is never
+   shipped by LordOS: the person installs its two apps from microG's own repository. Banking, Google Wallet, protected
+   video and anti-cheat games still don't work.
+   - **Admin helper, `android-microg on|off` (M7; person-only, the uid from the session):** saves the choice as root's
+     `/var/lib/lordos/android/.<uid>.microg` (`"1"`, 0640 with the person's group, written through a temporary name,
+     links never followed, the folder synced); `off` removes it. `android-start` reads it itself and passes `--microg` to `lord-droid`, which writes
+     `ro.lordos.microg=1`; `microg=on` as an argument of `android-start` is refused. A file not written by the helper
+     (group-writable, another content, a link) counts as off. `android-remove data|all` clears the choice first, even when stopping Android then fails. The choice
+     applies at the next start of Android.
+   - **`lord.android.state().microg`**: whether the saved choice is on (read only).
+   - **Settings → Android → microG** (`apps/settings/Android.jsx`, `sdk/microg.js`, `sdk/microgmodel.js`): the card
+     says what works and what doesn't, that microG registers this Android with Google and talks to Google's servers
+     (`mtalk.google.com`, `android.clients.google.com`) for push, that a Google account is optional and the person's
+     risk, and that microG is a third party; turning it on asks first, installs both apps, then saves the choice
+     and restarts Android; turning it off clears the choice first and restarts Android, then removes the apps, and works
+     even without the Android store. Android is restarted whenever it runs at that point (installing may have started it with
+     the choice still off). "Keep Android running for notifications" (off by default, with the
+     memory it costs) keeps Android running while microG is on. The card stays hidden until the Android store can
+     install from microG's source, so it is never a switch that installs nothing. microG is refused while Google Play
+     is installed in Android (the two claim the same package names). The page is person-only.
+   - **Tests:** `build/droid-admin-test` (every refused word, uid range, file mode, a link or a loose file counts as off,
+     start's argv, remove clears it; it also sets `umask 022` now, so its folders look like root's under any umask) and
+     `tests/android_microg_model_test.mjs` (the plan, Google Play exclusion, the background reason, the hosts).
+   - Strings in all 35 languages.
+ .
+ - **Android apps, stage A1 (in development; approved by the maintainer on 2026-12-07; LordOS-bridge `docs/ANDROID.md`
+   §2, §6, §7 and `docs/PHASES.md` A1, hooks X1–X3, X5, X7 state, X11, X12, X28).** The LordOS side of "Turn on
+   Android apps":
+   - **Settings → Android** (`apps/settings/Android.jsx`; person-only, so an AI agent never changes it): the switch,
+     which installs `lordos-bridge-android`, loads the binder modules and downloads LordOS's own Android images; what
+     Android is doing now and its memory; "Stop when unused for" (5, 10, 15, 30 or 60 minutes, default 10); the apps
+     allowed to keep Android running in the background; the microphone (off by default); the shared folder `~/Android`
+     with "Open in Files"; and "Remove My Android Data" / "Remove Android Completely" (administrators). The confirmation
+     says that Android's data is deleted for good and can't go to the Trash; the person's `~/Android` goes to the Trash.
+     Strings in all 35 languages, with the `android.*` error and status codes.
+   - **Eight closed admin actions** (`server/src/droid/droid_admin.c`). The uid always comes from the session; programs,
+     folders, the unit, the module list and the URL are fixed; arguments are closed words checked as root.
+     - `android-binder` loads `binder_linux` (binder, hwbinder, vndbinder) and the fixed netfilter/dummy modules, and
+       keeps the nodes root 0600.
+     - `android-image-install` and `android-image-get` take `system|vendor`. They install an image only if its SHA-256
+       is in a `SHA256SUMS` signed with the LordOS release key (Ed25519, the Imager's check). Caps: 6 GiB system, 2 GiB
+       vendor. Hashed while copied, renamed into `/var/lib/lordos/android/images` only on a match, and a mismatch keeps
+       the old image. The person's files are opened as the person without following links. The download comes from
+       `https://lordos.org/android/lineage-23.2/`, fetched as nobody with resume, one at a time, for administrators
+       only. Free space is checked first (the cap plus 1 GB, `android.noSpace`). An unverified download is never kept,
+       and a cut one only for 24 h. The switch fetches the images before installing anything else. Nothing is
+       published there yet, so the switch says "LordOS's Android images aren't available yet" and installs nothing.
+     - `android-start [gpu=renderD<n>] [mic=on]`, `android-stop`, `android-freeze on|off` and `android-mic on|off` run
+       `/usr/lib/lordos/bin/lord-droid` (root-owned and not writable by others) or `systemctl freeze|thaw` on
+       `lordos-android-<uid>.service`.
+     - `android-remove data|all` deletes `/var/lib/lordos/android/<uid>` without following links or crossing file
+       systems. `all`, for administrators, also deletes the images, and is refused while another person's Android runs.
+     - The person's Android stops at logout, and one left by a crashed session is stopped by the next session.
+   - **On-demand lifecycle** (`sdk/androidsysmodel.js`, `sdk/androidsys.js`). Opening an Android app
+     (`waydroid.<package>`) starts Android or thaws it. Android is paused (cgroup freeze, memory kept) 5 s after its
+     last window closes and stops after the chosen idle time, unless an app is allowed in the background. A menu bar
+     item shows "Android is running · N MB" or "Android is paused", with Stop and Settings, only while Android is
+     running or paused.
+   - **`lord.android.state()`** (`server/src/ui/js_droidsys.c`, read-only, no arguments): installed, images, running,
+     frozen, memory and tasks, read from `/var/lib/lordos/android` and the unit's cgroup. It shares the one `lord.android`
+     object with Share.
+   - **`~/.local/share/lordos/android`** is now in `fsops_protected`.
+   - Tests: `build/droid-admin-test` (every refusal runs nothing; binder; signed images, tampering, links, FIFOs, caps;
+     the download against a local fixture; start/stop/freeze/mic; remove keeps other people's data and doesn't follow
+     links), `tests/android_sys_model_test.mjs` (23 cases) and new `build/fsops-test` cases.
+   - Not yet: X4 `android-binder-fds` (to be built with X8), the Monitor row, X27 (naming Android's microphone use in
+     the capture indicator; the system-wide indicator is not yet checked with Android on the VM), and published images.
+   - The paper (§10.3, en, es, pt) and `docs/PAPER-VALIDATION.md` now say these are written on a branch, not in a
+     release; the FAQ gets "Can LordOS run Android apps?" (in development).
+ .
+ - **Files between LordOS and Android apps, LordOS's side (in development; approved by the maintainer on 2026-12-07, hooks
+   S1, S2, S4, S6 and S7 of LordBridge's `docs/proto/android-share-dnd.md`).** Drop files from Files, the desktop or a Linux
+   app onto an Android app's window, or pick Files → **Share with an Android App**, and the app opens its own "send to"
+   screen with them. lord-server never hands Android a path or a file descriptor:
+   - **The drop (S1):** a window is Android's only when its client came in through the security context whose engine is
+     `lordos.android` (the package from its `waydroid.<package>` app id; the whole Android UI's window takes no drop).
+     Android never gets a Wayland data offer: lord-server takes the drop itself, only at a release of this computer's own
+     pointer (never the remote desktop, Hands or a test hook) and never while an AI agent's input is the last input. Drags
+     of isolated, Flatpak or X apps are refused.
+   - **The copy (`server/src/droid/droidshare.c`, on a worker):** each file canonical, a regular file opened with
+     `O_NOFOLLOW` and checked again through `/proc/self/fd`, in the home or the person's mounts, never in a protected
+     place; at most 20 files, 2 GB each and 4 GB a drop, with twice that free; folders refused ("drop files, not
+     folders"); a file that changes while it is copied refused. The copies go to `~/Android/From LordOS/<drop-id>/` (a
+     128-bit random id, never a path) under cleaned names (Unicode kept; `/`, control characters, bidi overrides and
+     leading dots removed; at most 200 bytes; duplicates numbered), with a manifest of their MIME types from LordOS's
+     content sniff.
+   - **The folder (S2):** only lord-server writes `~/Android/From LordOS` (in `lord.fs`'s deny list); a drop's folder is
+     removed, links never followed and on its own file system only, once the app has read the copies, when the app closes its last window, an hour after they were handed over, when
+     Android's last window client leaves, and at lord-server's start.
+   - **The verb (S4) and the query (S6):** lord-server runs `/usr/lib/lordos/bin/lord-droid-wm share <package>
+     <drop-id>` (the program must be root's and not writable by others; fixed argv, no shell, a minimal environment,
+     30 s), the same path an Android app's launch takes; for Files' list, `lord-droid-wm share-targets <type>…` (at most
+     8 types; at most 64 packages back, each grammar-checked and checked against the installed apps).
+   - **Agents (S7):** `lord.android.share` and `shareTargets` are refused to an AI agent's input (`hands_native_guard`),
+     and the menu item and its sheet are `handsDeny: 'never'`.
+   - **From Android:** when an Android app shares files with "LordOS" (they land in `~/Android/Received`, written by
+     LordBridge's `lord-droid` as the person), the shell tells the person once per batch, by the file's name or the count,
+     with **Show in Files** (`sdk/androidreceived.js`: a read-only `lord.fs.watch` while the folder exists; files there
+     before and hidden temporaries never announced; `android-received` headless test).
+   - **Files treats `~/Android` as untrusted** (Android apps can write there): a program, installer, desktop entry or
+     package under it is never opened by a double click ("use Open With if you trust it"), as for files from a machine
+     (`apps/files/quarantine.js` `androidBlocks`). LordBridge's `lord-droid` also clears setuid, setgid and execute bits
+     on everything under it, fail-closed.
+   - **When `~/Android` stops being shared** (lord-droid refused the folder, its idmapped bind failed, or its sweep of
+     setuid, setgid and execute bits hit a limit and failed closed), the person is told once, with the reason, in every
+     language: `lord.android.state()` gains `shared` (`on`, `off limit`, `off refused`, `off mapfail`; read from lord-droid's
+     root-owned state file `/run/lordos-android/<uid>/state`, `O_NOFOLLOW`, exact values only), polled by the lifecycle's
+     existing 5-second tick; no new channel (`droid-admin-test`, `android-sys-model-test`, `android-received`).
+   - **`shared=on readonly`:** when the person's group is shared with other accounts, LordBridge shares `~/Android` with
+     Android read-only (the group can't be mapped to MediaProvider's), and the person is told once why Android apps can't
+     save there, in every language.
+   - Not working end to end yet: Android sees these copies only once LordBridge's container binds `~/Android` to
+     `/sdcard/LordOS`, which is not built (its ownership and modes for Android's storage still need the maintainer's
+     decision).
+   - Failures are told in a notification ("Android is off", "<app> can't receive these files", the limits…), in every
+     language. Tests: `droidshare-test` (the drop gate, the checks, a 200,000-case fuzz of the name cleaner, the copy with
+     links, folders, protected places and planted links, the clean-up, the verb's exit codes and environment),
+     `android-share-model-test`, `hands-test`.
+ - A new Linux window's size reaches its app at once. lord-server sent a window the size the theme gave it only when it
+   painted that window. When nothing was drawn (a headless session nobody watched, the displays off after idle, a window
+   still fully transparent as it opened), the app kept the size it first asked for until something else drew a frame.
+   In a QA session, a new Android app's window got its configure 11 to 46 s late, when a screenshot connection drew one.
+   Now every layout is followed by `wl_sync_sizes` (`server/src/wl/wl.c`), which configures each mapped window whose
+   `<Surface>` got a new size, painted or not. When nothing is drawn, the main loop still lays the tree out once it
+   changed (only layout, no paint; the next frame drawn still repaints what changed). It applies to every Linux app.
+ - Android apps' windows (app id `waydroid.<package>`, in development) open at the size Android gives them, centred
+   inside the work area, instead of at a place LordOS had saved by itself. `sdk/windowmemory.js` saved every window's
+   place 800 ms after it opened, so an Android window that once came at the display's size kept the whole work area
+   (0,28 1280x690) in every later launch. An Android app's place is now saved only after the person moved or resized its
+   window, with a drag or resize they started with the pointer or with Super+arrow (`sdk/windows.js` `onPersonMove`); the
+   frame saved is the one right after that move (`personFrame`), never one the theme or a tiler set later. It carries
+   `person: true` (`sdk/placemodel.js` `personPlacesOnly`, `personPlaced`), and a place saved without that mark is
+   ignored, so the places saved before this need no migration. Other Linux apps keep their
+   remembered places as before (docs/WINDOWS.md, "Remembered places").
+ - The app switcher no longer resizes the windows it shows. Its live card of a window is a `<Surface>` as large as the
+   window's whole frame; when painted it became the window's node in lord-server, and an app with the theme's frame was
+   configured to the frame's size (602x443 for a 600x400 window) while Alt+Tab was open, then back. The card is now
+   `<Surface preview>` (a node flag set through `lord.setProp(node, 'preview', true)`): it is painted, but never sizes,
+   places (an X11 window's position) or becomes the window's node. Community themes can't set it (`themeapi.js`).
+ - Tests: `place_model_test.mjs` covers which keys are Android's, what counts as the person's move, and the mark through
+   a settings round trip. A new headless suite, `tests/droidplace_headless.sh` with `tests/droidplace_client.c` (a
+   window that maps as lord-droid's do: one buffer, then idle), runs lord-server with nothing drawn at 1280x720. It
+   checks five cases: an Android window ignores a place LordOS saved by itself and keeps its 921x576; a place the person
+   made (700x450) is configured within 1.5 s; an ordinary Linux app still reopens at its remembered 800x500, also
+   configured at once; one with no place keeps the size it asked for; and an Android app opened again still gets its own
+   size. With the old lord-server the two configure checks fail. A sixth case opens the app switcher over two windows of
+   an app with the theme's frame, painted and not: every configure stays 600x400 (it failed painted before the fix).
+   `place_model_test.mjs` also checks that a tiler's frame without a person's move saves nothing.
+ .
+ ### Changed
+ .
+ - **Themes pinned to LordOS-themes-official@0a5b07a72d3c** (`themes/upstream.json`, `themes/catalog.json`, `tools/themes-sync.mjs`;
+   in development). Its PR #4 gives Flow's app launcher the "Android apps" heading over the Android apps and names the
+   Android loading window after its app in Flow's menu bar and Cube's top bar. It also puts on that repository's GitHub
+   main the Cube line that 0.8.10.1 pinned (8f6f6525bb1e, until now only in a local clone): the new pin descends from it.
+   No new strings; Flow's and Cube's `minLordOS` are unchanged.
+ - Roadmap: the Android row now matches the approved direction (Android apps through LordBridge's own unprivileged container and its own Android image, in development, every hook approved on 2026-12-07) instead of the old "no Android container in LordOS".
+ - Paper (en, es, pt; edition of 2026-12-07, "0.8.10.1 Beta + in development"), `docs/LORDBRIDGE.md` and
+   `docs/PAPER-VALIDATION.md`: Android is no longer described as "no Android container in LordOS" (§10.3) or as
+   Waydroid's root container (LordBridge's old phase 4). §10.3 now has an "Android apps" passage, in development and not
+   in a release (the latest release is 0.8.10.1-beta): LordOS's own `lord-droid` launcher runs Android in an
+   unprivileged user-namespace container from LordOS's own image `lordos-android` (LineageOS 23.2, Android 16), on
+   x86-64 PCs. Its TEST images, tried only on test VMs and the build host, open each Android app as its own LordOS
+   window with LordOS's frames, resizable, with copy and paste both ways. Done on a LordOS branch, not released: a
+   launcher category and a Store section for Android apps, icons with a green A. Approved on 2026-12-07 and not yet
+   written: the lord-server and admin.c hooks, Settings → Android, F-Droid and IzzyOnDroid in the Store, files through
+   `~/Android` and drops on Android windows, the lifecycle; the camera through a LordOS-permissioned proxy is a
+   prototype; Google Play only on the person's decision, never hosted by LordOS. The abstract points to it, "After 1.0"
+   drops the Android clause, PAPER-VALIDATION marks the old row superseded and adds a section "In development after
+   0.8.10.1" with six rows. Nothing is claimed to work for users or on real hardware.
+ .
+ ### Fixed
+ .
+ - **Wayland: a window maximized before it shows gets its size in the first configure.** xdg-shell has the compositor
+   answer `set_maximized` with a configure, and a request made before the first commit belongs in the initial configure.
+   lord-server ignored `set_maximized` (and `unset_maximized`) until the window was mapped. The first sized configure
+   came only from the theme's first paint of the window frame, so a client that waits for that size before drawing
+   anything got it only if a paint happened. Android's hardware composer (Waydroid's hwcomposer, as LordOS's Android
+   container uses it) maximizes before its first commit and waits; on some boots no paint came and Android never
+   finished starting. Now a window that asks to be maximized before it maps gets the maximized state and the work area
+   of its display (menu bar and Dock left out) in the initial configure. After the initial configure and before the
+   map, `set_maximized` and `unset_maximized` are answered at once. On the map the theme is told to maximize the window,
+   as for a request made later (one configure without the maximized state, for focus, can come before the theme's).
+   A window that never asks, and everything after the map, behaves as before. Linux apps that start maximized gain from it too: `foot --maximized` asks between
+   its first commit and its map and used to open at its own size; it now opens maximized.
+   `server/src/wl/wl.c` (`premap_size`, `top_maximize`, `top_unmaximize`, `surface_commit_role`,
+   `send_toplevel_configure`); four new conformance checks in `server/tests/wl_conformance.c`
+   (`toplevel.premap_maximized`, `premap_unmaximized`, `premap_maximized_late`, `premap_maximized_map`), which fail
+   without the fix, and `toplevel.premap_fullscreen` for full screen asked before the first commit (it already worked).
+ .
+ ### Added
+ .
+ - **Android apps as LordOS apps (in development; the LordOS side of LordOS-bridge docs/ANDROID.md §3.1 and §3.2, the
+   mockups the maintainer approved on 2026-12-07).** The latest release is 0.8.10.1-beta. Android itself (the container,
+   `lord-droid`, `lord-droid-wm`) is still in LordOS-bridge and is not shipped. Nothing here adds a native call, an
+   `admin.c` action or a deny-list entry. It reads what is already there: the `waydroid.<package>.desktop` entries
+   `lord-droid-wm` writes (`Categories=X-LordOS-Android`), which `lord.apps.linux` lists like any Linux app, the app id
+   `waydroid.<package>` of each Android window, and the icons `lord-droid-wm` exported, only through `lord-media` (below).
+   - **Icons** (`sdk/androidicon.js`). Each Android app shows its own picture filling LordOS's squircle: corner 0.225 of
+     the size, the same shadow as the LordOS icon, and a gloss over the top half. A green "A" badge sits in the bottom
+     end corner (0.42 of the size, like the terminal mark) and moves to the left in right-to-left languages. The same
+     icon appears in the app launcher, the Dock, the taskbar and a window's title bar (Classic draws it there). Without
+     a picture that passed every step below, the generic Android icon is shown instead: the app's initial in the same
+     squircle, with the badge.
+   - **Icons through `lord-media`** (item N4 for icons only, approved by the maintainer on 2026-12-07; AGENTS.md
+     "Android app icons through lord-media"; `server/src/media/droidicon.c`, `droidiconchk.c`). The picture is never the
+     file `lord-droid-wm` exported. An `<Image src="android:<package>">` makes lord-server take
+     `~/.local/share/lordos/android/icons/<package>.png` (the package checked against Android's grammar first, opened
+     with `O_NOFOLLOW`, a regular file of at most 512 KB), check its structure like `dw_png_check_export` (exactly
+     256 x 256, 8-bit RGBA, not interlaced, every chunk inside the file, an IDAT and an IEND), and copy it into a
+     sealed memfd. `lord-media` (sandboxed, `sandbox_apply_helper()`) decodes it and writes a new PNG
+     (`MW_EDIT "format=png"`) to an `O_EXCL` file in `$XDG_RUNTIME_DIR/lordos`; it never gets a path. Only that output
+     is read back, and only if it is 256 x 256 again; the squircle, gloss, shadow and badge go on it. Limits: at most
+     128 icons and 16 MB handed to `lord-media` per minute, and 3 seconds per icon, after which the helper is killed.
+     Anything that fails (the check, the limits, `lord-media`, the time limit, the output's size) gives the generic
+     icon, never the raw file: the shell shows a picture only after lord-server's `androidIcon` event says `ok: true`.
+     The exported folder is also refused as a plain picture path (`<Image src>`, thumbnails, `lord.image.size`), so JS
+     has no way to read the container's files and no new `lord.*` call was added. Android entries reach themes with an
+     empty `icon` field. Tests: `build/droidicon-test` (48 checks: packages, the structural gate, the limits; in
+     `make test`) and the headless scene, where a made-up app's icon passes the structural gate but isn't zlib inside:
+     `lord-media` refuses it and the app shows the generic icon. Known limit: an icon refused by the per-minute limit,
+     or that changed on disk, is asked for again only when its picture is shown anew (the launcher or Dock is
+     reopened).
+   - **App launcher.** A new launcher category, `Android` (`APP_CATEGORIES`, named "Android apps"), holds every Android
+     app and nothing else. Flow's and Cube's launchers therefore show an "Android apps" chip. A launcher's grid lists the
+     Android apps together, after the person's other apps. Classic's start menu, by category, has an "Android apps"
+     group placed after every other group and before "Other" (`sdk/appgroupsmodel.js`). With every app shown (no search,
+     no chip), Flow's grid puts an "Android apps" heading (`shell.category.Android`) over them, as in mockup 3
+     (LordOS-themes-official PR #4, `launcherSections`).
+   - **Loading window** (`apps/androidstart`, hidden). Opening an Android app while Android is still starting first
+     shows a LordOS window with the crown, "Preparing Android apps…", a bar that fills from the start side, and "Only
+     the first time after power-on · a few seconds". Android's own boot screen is never shown. The window takes the
+     app's name in its title and is grouped under the app's own Dock entry. Flow's menu bar and Cube's top bar name it
+     after the app too (`ANDROID_LOADING_APP`, LordOS-themes-official PR #4). The window closes when the app's own window
+     maps, even after it has reported a failure. If Android reports a failure, the launch is refused, or 2 minutes
+     pass, it says Android apps couldn't start and offers Close and Try Again. Opening the app again starts the wait
+     again. It never waits forever. While the bridge doesn't report the container's
+     state, the window shows only when no Android window is on screen.
+     With Android's start on demand (`sdk/androidsys.js`), `launchApp` shows the loading window first, then starts or
+     thaws Android and runs the app's entry when the admin action answers (`sdk/apps.js`).
+   - **Window names.** An Android window is named after its app's label (its launcher entry), else the title Android
+     gave it, else the package's last part. The whole Android UI is called "Android" and the name is never "Waydroid".
+     Control and bidi-override characters are dropped (`sdk/wayland.js`, `sdk/apps.js` `androidTitle`).
+   - **Store → Android apps** (`apps/store/androidpages.js`). The page from mockup 4: the heading, "Free and verified ·
+     each one opens in its own window", the banner with the crown, and one card per package (F-Droid first, then
+     IzzyOnDroid) with Install, Open or Update. The footer reads "Sources: F-Droid and IzzyOnDroid, verified by their
+     signature. Android is a trademark of Google LLC." The section is listed only when a bridge source is set
+     (`sdk/android.js` `setAndroidSource`). LordOS has no native call for one yet: hooks X7 and X10 of
+     docs/ANDROID.md §6 are still to be reviewed. Until then the sidebar keeps "Android apps · Soon".
+   - **Rules** in `sdk/androidmodel.js`: the package grammar, which entries and windows are Android's, the launcher
+     sections, the icon geometry, window labels, the loading window's states and the bar, and the Store's cards. The
+     Store parts are ported from LordOS-bridge `store/js/androidstoremodel.js`. They are tested in
+     `server/tests/android_model_test.mjs` (in `make test`).
+   - **Headless scene** with made-up apps and original test art, not any app's logo:
+     `tests/app_scene_headless.sh android_ux_scene OUT default|classic es|ar`. It covers the launcher's order and
+     chip, the Store section, and the loading window, which closes when a real Wayland window maps: `build/deco-client
+     appid` maps app id `waydroid.org.example.melody`, titled "Waydroid" the way Android's composer titles it. That
+     window gets the title "Melody", the Android icon and Melody's Dock entry. The scene also covers the loading
+     window's failure, the Dock and the icons: three re-encoded by `lord-media`, the malformed one generic, and the
+     exported file refused by its path. 22 checks pass in Flow in es and ar; 19 pass in Classic, where the Flow
+     launcher checks are skipped.
+   - New texts are in every UI language (35): `android.json`, plus keys in `shell`, `apps` and `store`.
+   - Not in this change (lord-server hooks, each for the maintainer's review, from LordOS-bridge
+     `docs/proto/wm-lordos-needs.md`): LordOS's own frame around Android windows (N2), the app id checked against the
+     security context (the identity part of N4), so for now the shell trusts the `waydroid.` app id for names and icons
+     only, and hidden system apps' entries for window icons (N5).
+ .

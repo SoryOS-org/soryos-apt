@@ -1,0 +1,5 @@
+Archive: stable
+Origin: LordOS
+Label: LordOS
+Component: main
+Architecture: arm64

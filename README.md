@@ -107,20 +107,27 @@ and installs `lordos-hwdata` inside Debian 13 through the deployed gateway.
 The mirrored package payloads are published in the immutable release
 `apt-mirror-2026.12.17-1` in `SoryOS-org/soryos-apt`; SoryOS-built updates use
 their own `soryos-local-*` releases in the same repository. The separate public
-`SoryOS-org/soryos-apt-pages` repository deploys the signed upstream
-`InRelease` and `Packages.gz` indexes, the public LordOS archive keyring, and
-an asset map after verifying every published Release asset against the signed
-package SHA256 values. The workflow completed successfully on 2026-12-17;
-rerun **Publish SoryOS APT metadata to GitHub Pages** after publishing each new
-package release.
+`SoryOS-org/soryos-apt-pages` repository deploys the signed upstream `InRelease`
+and every metadata file it covers (package indexes, release notes, featured
+banner and source indexes), the public LordOS archive keyring, the SoryOS
+signed `soryos-stable` suite and an asset map after verifying every published
+Release asset against the signed package SHA256 values. Rerun **Publish SoryOS
+APT metadata to GitHub Pages** after publishing each new package release.
 
-The indexes retain LordOS's archive signature and package metadata. The checked-in
-inventory is planning data (`signatureVerified: false`); publishing refreshes it
-and verifies the signature in GitHub Actions. GitHub Pages serves metadata; the
-Worker routes package downloads by `Filename`. APT integration passed on Debian
-13 in CI. The SoryOS system package source change is prepared for version
-`0.8.10.2`; existing installations continue using LordOS until that package is
-installed.
+`metadata/upstream-aux/stable/` holds the checksum-verified auxiliary files of
+the immutable `stable` snapshot (release notes, featured banner, source
+indexes) that were not part of the original Pages deployment. The Pages build
+uses them only when the chosen `--base-url` does not serve a signed file, and
+always checks every file against the pinned `InRelease`. SoryOS release notes
+for the `soryos-stable` suite live in `metadata/soryos-release-notes/` and are
+merged with the upstream notes before signing.
+
+The `stable` indexes retain LordOS's archive signature and package metadata.
+The checked-in inventory is planning data (`signatureVerified: false`);
+publishing refreshes it and verifies the signature in GitHub Actions.
+GitHub Pages serves metadata; the Worker routes package downloads by
+`Filename`. SoryOS installations use the `soryos-stable` suite signed by the
+SoryOS archive key and configured by the `lordos` package.
 
 The root `apt/` directory remains the existing third-party application
 catalog. This `soryos-apt/` directory is the planned Debian package repository

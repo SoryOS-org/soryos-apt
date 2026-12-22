@@ -1,0 +1,116 @@
+Package: librice
+Format: 3.0 (quilt)
+Binary: librice0, librice-dev
+Architecture: linux-any
+Version: 0.4.3-1~lordos13+1
+Maintainer: LordOS <lord.basex@gmail.com>
+Standards-Version: 4.7.2
+Build-Depends: debhelper-compat (= 13), cargo (>= 1.85), rustc (>= 1.85), cargo-c, libssl-dev, pkgconf
+Homepage: https://github.com/ystreet/librice
+Directory: pool/main/source/libr/librice
+Package-List:
+ librice-dev deb libdevel optional arch=linux-any
+ librice0 deb libs optional arch=linux-any
+Files:
+ 088f823aeba977f1474f863f02ebc05d 1544 librice_0.4.3-1~lordos13+1.dsc
+ 5217c8241f884fefcd137096a4f492c9 4501980 librice_0.4.3.orig-cbindgen.tar.xz
+ 66f3654d169fc8d9e0695daf84a4ae63 19474968 librice_0.4.3.orig-vendor.tar.xz
+ dc24b38ee2f51da8bbe98b678ff9bd7f 203647 librice_0.4.3.orig.tar.gz
+ fa613412fd4c826e27e0cf18b7507c40 13180 librice_0.4.3-1~lordos13+1.debian.tar.xz
+Checksums-Sha1:
+ 708aa999f22d10853626593192bcd93689f9d07a 1544 librice_0.4.3-1~lordos13+1.dsc
+ 661ff8f8a5398aaec1df6df41c26bebd3f085daf 4501980 librice_0.4.3.orig-cbindgen.tar.xz
+ caf6cc6085ca606371f31048a8bfd5e937f17479 19474968 librice_0.4.3.orig-vendor.tar.xz
+ a120f106885809fd3687da2571914cc520d133ba 203647 librice_0.4.3.orig.tar.gz
+ b96e7b1b86d359b7d28d8c3c1563649ef255d86a 13180 librice_0.4.3-1~lordos13+1.debian.tar.xz
+Checksums-Sha256:
+ b5265906b8c939feaee1a767c0409aa09a20fba84f1b0ad0a4ddc24e9b2dca3d 1544 librice_0.4.3-1~lordos13+1.dsc
+ 2ff7e363cbaac7fb2ad141a65de0ef07814dfbc1e52625bbe89815fc6779691a 4501980 librice_0.4.3.orig-cbindgen.tar.xz
+ ffdcbe26f8ee33db603c63904b5153350f98fd81b47b5bfdcee677600e1e38a6 19474968 librice_0.4.3.orig-vendor.tar.xz
+ 4671e1835f9ab0f8d87e8d9e22b6bfb06f928aeae442841ab81881dff61e3f4b 203647 librice_0.4.3.orig.tar.gz
+ f6ab64fac47b13360da3b7aca8b38d7875324a4e7fef4e14fa0616b854580557 13180 librice_0.4.3-1~lordos13+1.debian.tar.xz
+Checksums-Sha512:
+ ed2bb01b22d960f0e2f7cd062f7ad86ba408d104a2c780acca9cb9f714f6e19c9494600a0ef112f1c1527f91b8747c63bad9ba7eaf8cde16d1ffba0a35bd24e5 1544 librice_0.4.3-1~lordos13+1.dsc
+ 586dfb433478f86c9031fea5ca5fe4d062e68b423158ab562012a4944b0d0da955193afa0e9ab25d6cb3559fc3424b60f20510161a4bd814e04a9594c5bacf12 4501980 librice_0.4.3.orig-cbindgen.tar.xz
+ 047ee2e0be3812c9e6a128809aecdfefc973ffe11a2b07b080d5861c6facee3f0935c6d80714e153aa584aea58e4445ffbb815fb9e1c13c449f4489b6b15911c 19474968 librice_0.4.3.orig-vendor.tar.xz
+ 0707d8c0703fe31af3da37d8a1c3e8b4bddfe2967dc6c546f13229da89b15e60475a318053b759b7b30359a0eefc67e18637170fa4e8580b654fb717731c93d3 203647 librice_0.4.3.orig.tar.gz
+ 70c8d40c4e7771e77859b3900f826ed5ccc4544b2e7278bc996146a53d23ff44cd3049a6286ddbb6b723403bb86affa24eb02696ff6dce686d0636b62c9e46b8 13180 librice_0.4.3-1~lordos13+1.debian.tar.xz
+
+Package: wpewebkit
+Format: 3.0 (quilt)
+Binary: libwpewebkit-2.0-dev, libwpewebkit-2.0-1, wpewebkit-webdriver, libwpewebkit-doc
+Architecture: linux-any all
+Version: 2.54.3-1~lordos13+2
+Maintainer: LordOS <lord.basex@gmail.com>
+Standards-Version: 4.7.4
+Build-Depends: dpkg-dev (>= 1.22.5), debhelper-compat (= 13), architecture-is-little-endian, bubblewrap [amd64 arm64 armel armhf i386 ppc64el riscv64 loong64 x32], xdg-dbus-proxy [amd64 arm64 armel armhf i386 ppc64el riscv64 loong64 x32], libseccomp-dev [amd64 arm64 armel armhf i386 ppc64el riscv64 loong64 x32], clang [amd64 arm64 armel i386 ppc64el riscv64], clang-22 [armhf], cmake (>= 3.20), flite1-dev, gperf, libatk-bridge2.0-dev, libatk1.0-dev, libavif-dev, libcairo2-dev, libenchant-2-dev, libepoxy-dev, libgbm-dev, libgcrypt20-dev, libgstreamer-plugins-bad1.0-dev, libgstreamer-plugins-base1.0-dev, libgstreamer1.0-dev, libharfbuzz-dev, libhyphen-dev, libicu-dev, libinput-dev, libjpeg-dev, libjxl-dev, liblcms2-dev, libopenjp2-7-dev, libsoup-3.0-dev, libsqlite3-dev, libsystemd-dev, libtasn1-6-dev, libwayland-dev, libwebp-dev, libwpe-1.0-dev, libwpebackend-fdo-1.0-dev, libxml2-utils, libxslt1-dev, ninja-build, ruby:native, unifdef, wayland-protocols
+Build-Depends-Indep: gi-docgen, gobject-introspection, jdupes
+Homepage: https://wpewebkit.org/
+Vcs-Browser: https://salsa.debian.org/webkit-team/webkit
+Vcs-Git: https://salsa.debian.org/webkit-team/webkit.git -b wpe/unstable
+Directory: pool/main/source/w/wpewebkit
+Package-List:
+ libwpewebkit-2.0-1 deb libs optional arch=linux-any
+ libwpewebkit-2.0-dev deb libdevel optional arch=linux-any
+ libwpewebkit-doc deb doc optional arch=all profile=!nodoc
+ wpewebkit-webdriver deb web optional arch=linux-any
+Files:
+ 32a693fdcde53c427308e05e10f354fd 2519 wpewebkit_2.54.3-1~lordos13+2.dsc
+ 1ec13cd500cc6ae6ce60cbee4ef2ca4a 49591296 wpewebkit_2.54.3.orig.tar.xz
+ e94c3fdc6e47e62b377bac7f2c2d4d01 195 wpewebkit_2.54.3.orig.tar.xz.asc
+ 02bfc3a0bd88266267eb1625bdb90811 57260 wpewebkit_2.54.3-1~lordos13+2.debian.tar.xz
+Checksums-Sha1:
+ 258fe8e4f6fd0e08b0737c33e5964f8f9f2c2505 2519 wpewebkit_2.54.3-1~lordos13+2.dsc
+ e0425a4c3bb65aa2c7eca893bb0225844243be21 49591296 wpewebkit_2.54.3.orig.tar.xz
+ db72603d7dd2d5fcdd4d3d51f1f4e7e5b36f070a 195 wpewebkit_2.54.3.orig.tar.xz.asc
+ 59b959fc8338ce361a3e3b2619ca3ad02587989f 57260 wpewebkit_2.54.3-1~lordos13+2.debian.tar.xz
+Checksums-Sha256:
+ b101575ab57b064f6c1e104b3cd6089dea5c019c4e046d22bcce6d1574ba9d75 2519 wpewebkit_2.54.3-1~lordos13+2.dsc
+ 787afd32ae23eac061621465390f44a462e874a9ebaba0b65521d7237fa8a5e4 49591296 wpewebkit_2.54.3.orig.tar.xz
+ ac27559f032d50b51ef91231558ec7f1859a0eba3f6497c65afa2de776405c5e 195 wpewebkit_2.54.3.orig.tar.xz.asc
+ e8fd7744168994f605287d3a24fa8d332110a5761664872dad2203cc2eb3295c 57260 wpewebkit_2.54.3-1~lordos13+2.debian.tar.xz
+Checksums-Sha512:
+ 56562138e367216d332ea4067768ffa793201442436a44cbdd0f20e26819a0592fd0451980ea201ee3c9f62acea816089b2e660ee01036270f7dd2de4a041456 2519 wpewebkit_2.54.3-1~lordos13+2.dsc
+ 0c5d059bf6665749f1d44bcee36ea1730911996beec99bf4c2da7545acbe358cfd9817139ec779da1df6ee9eda7a4defc1245fa42d9a92806a3226cb3f009d3b 49591296 wpewebkit_2.54.3.orig.tar.xz
+ f77b45d2762c3ec7b3653eb01f6b671cf3dec3a24e682ecac0cc8183b8154710e6a2e180951c386d3b94d15a9e79d736a7cac566f3f6aff0e1f9fc3a8170e43b 195 wpewebkit_2.54.3.orig.tar.xz.asc
+ 9610bba4576225f544f42847e65677860f5e7bfc9bd6b2c819cde63e1f34420911bc2d6bb99f0b623f2d6101322cf21490099779019ec45d56576b135daa41ea 57260 wpewebkit_2.54.3-1~lordos13+2.debian.tar.xz
+
+Package: wpewebkit
+Format: 3.0 (quilt)
+Binary: libwpewebkit-2.0-dev, libwpewebkit-2.0-1, wpewebkit-webdriver, libwpewebkit-doc
+Architecture: linux-any all
+Version: 2.54.3-1~lordos13+4.4
+Maintainer: LordOS <lord.basex@gmail.com>
+Standards-Version: 4.7.4
+Build-Depends: dpkg-dev (>= 1.22.5), debhelper-compat (= 13), architecture-is-little-endian, bubblewrap [amd64 arm64 armel armhf i386 ppc64el riscv64 loong64 x32], xdg-dbus-proxy [amd64 arm64 armel armhf i386 ppc64el riscv64 loong64 x32], libseccomp-dev [amd64 arm64 armel armhf i386 ppc64el riscv64 loong64 x32], clang [amd64 arm64 armel i386 ppc64el riscv64], clang-22 [armhf], cmake (>= 3.20), flite1-dev, gperf, libatk-bridge2.0-dev, libatk1.0-dev, libavif-dev, libcairo2-dev, libenchant-2-dev, libepoxy-dev, libgbm-dev, libgcrypt20-dev, libgstreamer-plugins-bad1.0-dev, libssl-dev, librice-dev (>= 0.4.3), libgstreamer-plugins-base1.0-dev, libgstreamer1.0-dev, libharfbuzz-dev, libhyphen-dev, libicu-dev, libinput-dev, libjpeg-dev, libjxl-dev, liblcms2-dev, libopenjp2-7-dev, libsoup-3.0-dev, libsqlite3-dev, libsystemd-dev, libtasn1-6-dev, libwayland-dev, libwebp-dev, libwpe-1.0-dev, libwpebackend-fdo-1.0-dev, libxml2-utils, libxslt1-dev, ninja-build, ruby:native, unifdef, wayland-protocols
+Build-Depends-Indep: gi-docgen, gobject-introspection, jdupes
+Homepage: https://wpewebkit.org/
+Vcs-Browser: https://salsa.debian.org/webkit-team/webkit
+Vcs-Git: https://salsa.debian.org/webkit-team/webkit.git -b wpe/unstable
+Directory: pool/main/source/w/wpewebkit
+Package-List:
+ libwpewebkit-2.0-1 deb libs optional arch=linux-any
+ libwpewebkit-2.0-dev deb libdevel optional arch=linux-any
+ libwpewebkit-doc deb doc optional arch=all profile=!nodoc
+ wpewebkit-webdriver deb web optional arch=linux-any
+Files:
+ fffdb13c8f7eb022374dbfd75c8e312f 2563 wpewebkit_2.54.3-1~lordos13+4.4.dsc
+ 1ec13cd500cc6ae6ce60cbee4ef2ca4a 49591296 wpewebkit_2.54.3.orig.tar.xz
+ e94c3fdc6e47e62b377bac7f2c2d4d01 195 wpewebkit_2.54.3.orig.tar.xz.asc
+ 31cca7d55a8965d7e61a3bf723d391e5 64668 wpewebkit_2.54.3-1~lordos13+4.4.debian.tar.xz
+Checksums-Sha1:
+ 222f63be06fe737238debc5eab7206aa9619c556 2563 wpewebkit_2.54.3-1~lordos13+4.4.dsc
+ e0425a4c3bb65aa2c7eca893bb0225844243be21 49591296 wpewebkit_2.54.3.orig.tar.xz
+ db72603d7dd2d5fcdd4d3d51f1f4e7e5b36f070a 195 wpewebkit_2.54.3.orig.tar.xz.asc
+ db61a9b4d3d2e85e3c768671622c0de7c6e491ae 64668 wpewebkit_2.54.3-1~lordos13+4.4.debian.tar.xz
+Checksums-Sha256:
+ 02ec621ded99b25c738b4b61c6523ca13c07a862c22fce67ed01a8fa842055b7 2563 wpewebkit_2.54.3-1~lordos13+4.4.dsc
+ 787afd32ae23eac061621465390f44a462e874a9ebaba0b65521d7237fa8a5e4 49591296 wpewebkit_2.54.3.orig.tar.xz
+ ac27559f032d50b51ef91231558ec7f1859a0eba3f6497c65afa2de776405c5e 195 wpewebkit_2.54.3.orig.tar.xz.asc
+ acfc2afab5e340ef640254b9c749d9144c22f8954896b59871e28e79ff506573 64668 wpewebkit_2.54.3-1~lordos13+4.4.debian.tar.xz
+Checksums-Sha512:
+ 0c323f26136a31f3004482b405c8c48fed8ec12f12e5a4d3f1dfa2eae8c0881d1d0c8460f08af81a86d3794230065cc4217c2024aeb4f523a30724af16b0c2c8 2563 wpewebkit_2.54.3-1~lordos13+4.4.dsc
+ 0c5d059bf6665749f1d44bcee36ea1730911996beec99bf4c2da7545acbe358cfd9817139ec779da1df6ee9eda7a4defc1245fa42d9a92806a3226cb3f009d3b 49591296 wpewebkit_2.54.3.orig.tar.xz
+ f77b45d2762c3ec7b3653eb01f6b671cf3dec3a24e682ecac0cc8183b8154710e6a2e180951c386d3b94d15a9e79d736a7cac566f3f6aff0e1f9fc3a8170e43b 195 wpewebkit_2.54.3.orig.tar.xz.asc
+ 0221b3e8458f649c3eb8668e09d454adf2c0a211fe469d5dff050f98018861160f2e15fb61add6c6f702c63eae86f022c1c05d27477afb69658b2813f107c792 64668 wpewebkit_2.54.3-1~lordos13+4.4.debian.tar.xz
+

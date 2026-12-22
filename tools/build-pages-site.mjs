@@ -37,17 +37,24 @@ if (!/^[A-Za-z0-9._-]+$/.test(tag)) throw new Error('--tag must identify a publi
 if (!fs.existsSync(keyring)) throw new Error(`public keyring missing: ${keyring}`);
 if (output === path.parse(output).root || output === root) throw new Error(`unsafe output directory: ${output}`);
 
-async function get(url) {
+async function request(url) {
   const headers = { 'user-agent': 'SoryOS-APT-Pages/1' };
   if (url.startsWith('https://api.github.com/') && process.env.GITHUB_TOKEN) {
     headers.authorization = `Bearer ${process.env.GITHUB_TOKEN}`;
   }
   const response = await fetch(url, { signal: AbortSignal.timeout(120_000), headers });
+  if (response.status === 404) return null;
   if (!response.ok) throw new Error(`GET ${url}: HTTP ${response.status}`);
   return Buffer.from(await response.arrayBuffer());
 }
+async function get(url) {
+  const bytes = await request(url);
+  if (!bytes) throw new Error(`GET ${url}: HTTP 404`);
+  return bytes;
+}
 const inRelease = await get(`${base}dists/stable/InRelease`);
 const temp = fs.mkdtempSync(path.join(os.tmpdir(), 'soryos-pages-inrelease-'));
+let metadataFileCount = 0;
 try {
   const inReleasePath = path.join(temp, 'InRelease');
   fs.writeFileSync(inReleasePath, inRelease);
@@ -63,13 +70,32 @@ try {
   }
 
   const site = path.join(output, 'dists/stable');
+  const aux = path.join(root, 'metadata/upstream-aux/stable');
+  const requiredIndexes = new Set(indexFiles);
   for (const relative of indexFiles) {
+    if (!signedFiles.has(relative)) throw new Error(`InRelease does not sign ${relative}`);
+  }
+  // Publish every metadata file covered by the signed InRelease (package
+  // indexes, release notes, featured banner and source indexes), not only
+  // Packages: the Store requests release notes and its banner from this suite.
+  const signedPaths = [...signedFiles.keys()].filter((relative) =>
+    relative !== 'Release' && relative !== 'InRelease' && relative !== 'Release.gpg' &&
+    !relative.startsWith('by-hash/') && !relative.split('/').includes('..') &&
+    /^[A-Za-z0-9._/-]+$/.test(relative)).sort();
+  metadataFileCount = signedPaths.length;
+  for (const relative of signedPaths) {
     const expected = signedFiles.get(relative);
-    if (!expected) throw new Error(`InRelease does not sign ${relative}`);
-    const bytes = await get(`${base}dists/stable/${relative}`);
+    let bytes = await request(`${base}dists/stable/${relative}`);
+    if (!bytes) {
+      const fallback = path.join(aux, relative);
+      if (fs.existsSync(fallback)) bytes = fs.readFileSync(fallback);
+      else if (requiredIndexes.has(relative)) throw new Error(`GET ${base}dists/stable/${relative}: HTTP 404`);
+      else throw new Error(`signed metadata file unavailable: ${relative} (no local auxiliary copy)`);
+    }
     const digest = crypto.createHash('sha256').update(bytes).digest('hex');
     if (bytes.length !== expected.size || digest !== expected.sha256) throw new Error(`${relative} differs from signed InRelease`);
-    const target = path.join(site, relative);
+    const target = path.resolve(site, relative);
+    if (!target.startsWith(`${site}${path.sep}`)) throw new Error(`unsafe metadata path: ${relative}`);
     fs.mkdirSync(path.dirname(target), { recursive: true });
     fs.writeFileSync(target, bytes);
   }
@@ -118,4 +144,4 @@ assetMap.packageFileCount = Object.keys(assetMap.assets).length;
 fs.mkdirSync(path.join(output, 'keyrings'), { recursive: true });
 fs.copyFileSync(keyring, path.join(output, 'keyrings/lordos-archive-keyring.gpg'));
 fs.writeFileSync(path.join(output, 'asset-map.json'), `${JSON.stringify(assetMap, null, 2)}\n`);
-console.log(`Pages site ready: signed indexes for ${indexFiles.length} architectures, ${assetMap.packageFileCount} package paths, release ${tag}`);
+console.log(`Pages site ready: signed indexes and ${metadataFileCount} metadata files for amd64/arm64, ${assetMap.packageFileCount} package paths, release ${tag}`);
