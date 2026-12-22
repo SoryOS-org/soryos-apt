@@ -20,10 +20,14 @@ const allowUnverified = process.argv.includes('--allow-unverified-index');
 const keyringArg = process.argv.indexOf('--keyring');
 const keyring = keyringArg >= 0 ? path.resolve(process.argv[keyringArg + 1] || '') :
   path.join(projectRoot, 'packaging/keys/lordos-archive-keyring.gpg');
-const inReleaseUrl = 'https://lordos.org/apt/dists/stable/InRelease';
+const baseArg = process.argv.indexOf('--base-url');
+const aptBase = (baseArg >= 0 ? process.argv[baseArg + 1] : '') || 'https://lordos.org/apt/';
+const baseUrl = aptBase.endsWith('/') ? aptBase : `${aptBase}/`;
+if (!baseUrl.startsWith('https://')) throw new Error('--base-url must be an https URL');
+const inReleaseUrl = `${baseUrl}dists/stable/InRelease`;
 const indexes = [
-  ['amd64', 'https://lordos.org/apt/dists/stable/main/binary-amd64/Packages.gz'],
-  ['arm64', 'https://lordos.org/apt/dists/stable/main/binary-arm64/Packages.gz'],
+  ['amd64', `${baseUrl}dists/stable/main/binary-amd64/Packages.gz`],
+  ['arm64', `${baseUrl}dists/stable/main/binary-arm64/Packages.gz`],
 ];
 
 if (!allowUnverified && !fsSync.existsSync(keyring)) {
@@ -124,7 +128,7 @@ const snapshot = {
   schema: 1,
   purpose: 'upstream inventory only; not a SoryOS APT source or trusted package index',
   capturedAt: new Date().toISOString(),
-  source: 'https://lordos.org/apt/dists/stable/main/',
+  source: `${baseUrl}dists/stable/main/`,
   signatureVerified,
   warning: signatureVerified ? undefined : 'Imported without InRelease signature verification; do not use this inventory to produce a trusted public repository.',
   indexArchitectures: Object.fromEntries(indexes.map(([arch, url]) => [arch, url])),

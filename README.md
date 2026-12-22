@@ -39,6 +39,9 @@ node tools/import-lordos-inventory.mjs
 The importer verifies LordOS `InRelease` using the checked-in public keyring
 and checks each `Packages.gz` against the signed SHA256 list. The explicit
 `--allow-unverified-index` switch is only for disposable planning data.
+`--base-url <https-url>` imports another signed APT index (default
+`https://lordos.org/apt/`), for example the snapshot already published on the
+Pages site.
 
 Review the ordinary package transfer plan:
 

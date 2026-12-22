@@ -20,7 +20,9 @@ const output = path.resolve(option('--output', path.join(root, 'site')));
 const keyring = path.resolve(option('--keyring', path.join(root, 'keys/lordos-archive-keyring.gpg')));
 const owner = 'SoryOS-org';
 const repo = 'soryos-apt';
-const base = 'https://lordos.org/apt/';
+const baseArg = option('--base-url', 'https://lordos.org/apt/');
+const base = baseArg.endsWith('/') ? baseArg : `${baseArg}/`;
+if (!base.startsWith('https://')) throw new Error('--base-url must be an https URL');
 const indexFiles = [
   'main/binary-amd64/Packages',
   'main/binary-amd64/Packages.gz',
