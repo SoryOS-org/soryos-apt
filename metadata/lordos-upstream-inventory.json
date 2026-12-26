@@ -1,19 +1,18 @@
 {
   "schema": 1,
   "purpose": "upstream inventory only; not a SoryOS APT source or trusted package index",
-  "capturedAt": "2026-12-16T23:10:18.806Z",
+  "capturedAt": "2026-12-26T16:11:10.925Z",
   "source": "https://lordos.org/apt/dists/stable/main/",
-  "signatureVerified": false,
-  "warning": "The index files were fetched over HTTPS, but this importer does not verify InRelease. Do not use this inventory as trust metadata.",
+  "signatureVerified": true,
   "indexArchitectures": {
     "amd64": "https://lordos.org/apt/dists/stable/main/binary-amd64/Packages.gz",
     "arm64": "https://lordos.org/apt/dists/stable/main/binary-arm64/Packages.gz"
   },
   "counts": {
-    "amd64Records": 436,
-    "arm64Records": 447,
-    "uniquePackageNames": 368,
-    "packageVersionArchitectureRecords": 536
+    "amd64Records": 461,
+    "arm64Records": 451,
+    "uniquePackageNames": 370,
+    "packageVersionArchitectureRecords": 561
   },
   "packages": [
     {
@@ -897,6 +896,90 @@
           "filename": "pool/main/l/lordos/lordos_0.8.10.1_arm64.deb",
           "size": 90794532,
           "sha256": "dbfbe14a9938c587414eaf2658a073d645d546dbe263710b7e489d74a1b7bff8"
+        }
+      }
+    },
+    {
+      "Package": "lordos",
+      "Architecture": "amd64",
+      "Version": "0.8.10.2",
+      "Priority": "optional",
+      "Protected": "yes",
+      "Section": "x11",
+      "Maintainer": "LordOS <lord.basex@gmail.com>",
+      "Installed-Size": "284608",
+      "Depends": "libc6 (>= 2.38), libwayland-server0 (>= 1.22), libwayland-client0 (>= 1.22), libxkbcommon0 (>= 1.5), libcrypt1, libssl3t64 | libssl3, ca-certificates, passwd, procps, xkb-data, libfreerdp3-3, libfreerdp-client3-3, libwinpr3-3, fuse3, openssh-client, openssl, polkitd, pkexec, file, systemd-zram-generator, lordos-hwdata (>= 2026.10.27), lordos-rclone (>= 1.75.2), libgbm1, libegl1, libgles2, libwayland-egl1, libpoppler-glib8t64, libarchive13t64, libcairo2, libfreetype6, libfontconfig1, poppler-data, libtesseract5, tesseract-ocr-eng, libvulkan1, libgomp1, libstdc++6, libgcc-s1, libavcodec61, libavformat61, libavutil59, libswscale8, libswresample5, libva2, libva-drm2, libpipewire-0.3-0t64, libsrtp2-1, libusrsctp2",
+      "Recommends": "lordos-themes, lordos-machines, lordos-databases, qemu-guest-agent, pipewire-pulse, pipewire-alsa, wireplumber, alsa-ucm-conf, logrotate, wpasupplicant, openvpn, fonts-noto-core, fonts-noto-cjk, fonts-noto-color-emoji, fonts-dejavu-core, locales, tzdata, sudo, cups, cups-client, avahi-daemon, libnss-mdns, mesa-va-drivers, bluez, libspa-0.2-bluetooth, power-profiles-daemon, systemd-timesyncd, shared-mime-info, gsettings-desktop-schemas, xwayland, pci.ids, usb.ids, curl, wget, rsync, screen, htop, vim, mc, tcpdump, bind9-dnsutils, net-tools, fdisk, rfkill, jq, whiptail, zstd, tesseract-ocr-spa, tesseract-ocr-por, tesseract-ocr-fra, tesseract-ocr-ita, libhunspell-1.7-0, hunspell-en-us, hunspell-es, hunspell-pt-br, intel-microcode, amd64-microcode, firmware-mediatek, firmware-intel-graphics, firmware-sof-signed, firmware-intel-sound, python3-gi, gir1.2-gtk-3.0, gir1.2-gtk-4.0, python3-pyqt5, python3-pyqt6, qtwayland5, qt6-wayland, qgnomeplatform-qt5, qgnomeplatform-qt6, librsvg2-common, ntfs-3g, e2fsprogs",
+      "Breaks": "lordos-web (<< 0.8.10.2), lordos-themes (<< 0.8.10.2), lordos-machines (<< 0.8.10.2), lordos-databases (<< 0.8.10.2)",
+      "MD5sum": "cc07cc3ba62746e9a2396a514c60cef3",
+      "SHA1": "240ec6d4e8f6062e010606b73e079ea09991adf0",
+      "SHA512": "7cc782c0b69fbb68424456b57a431f538d87dcf405322d8bf414bd11e4d7abc2c213f02b2c443f65890f3a1c081f3a1277032cc08e98317f2618e92f4209f1c5",
+      "Homepage": "https://github.com/lordbasex/LordOS",
+      "Description": "desktop environment for Debian GNU/Linux, built from scratch\n LordOS is a desktop environment for Debian GNU/Linux with its own display\n server and Wayland compositor written in C (DRM/KMS, evdev) and the\n interface in React on its own engine.\n It includes the native apps, the Flow desktop, the login screen and the\n lordos.service service (lord-sessiond) that starts it on tty1. Remote desktop\n (browser, port 5673) ships turned off.",
+      "indexes": {
+        "amd64": true
+      },
+      "artifacts": {
+        "amd64": {
+          "filename": "pool/main/l/lordos/lordos_0.8.10.2_amd64.deb",
+          "size": 98600828,
+          "sha256": "196055c2e6f63f539c4e99221b458d560bddb352316d01290a2aac666d756ee6"
+        }
+      }
+    },
+    {
+      "Package": "lordos",
+      "Architecture": "amd64",
+      "Version": "0.8.10.3",
+      "Priority": "optional",
+      "Protected": "yes",
+      "Section": "x11",
+      "Maintainer": "LordOS <lord.basex@gmail.com>",
+      "Installed-Size": "286956",
+      "Depends": "libc6 (>= 2.38), libwayland-server0 (>= 1.22), libwayland-client0 (>= 1.22), libxkbcommon0 (>= 1.5), libcrypt1, libssl3t64 | libssl3, ca-certificates, passwd, procps, xkb-data, libfreerdp3-3, libfreerdp-client3-3, libwinpr3-3, fuse3, openssh-client, openssl, polkitd, pkexec, file, systemd-zram-generator, lordos-hwdata (>= 2026.10.27), lordos-rclone (>= 1.75.2), libgbm1, libegl1, libgles2, libwayland-egl1, libpoppler-glib8t64, libarchive13t64, libcairo2, libfreetype6, libfontconfig1, poppler-data, libtesseract5, tesseract-ocr-eng, libvulkan1, libgomp1, libstdc++6, libgcc-s1, libavcodec61, libavformat61, libavutil59, libswscale8, libswresample5, libva2, libva-drm2, libpipewire-0.3-0t64, libsrtp2-1, libusrsctp2",
+      "Recommends": "lordos-themes, lordos-machines, lordos-databases, qemu-guest-agent, pipewire-pulse, pipewire-alsa, wireplumber, alsa-ucm-conf, logrotate, wpasupplicant, openvpn, fonts-noto-core, fonts-noto-cjk, fonts-noto-color-emoji, fonts-dejavu-core, locales, tzdata, sudo, cups, cups-client, avahi-daemon, libnss-mdns, mesa-va-drivers, bluez, libspa-0.2-bluetooth, power-profiles-daemon, systemd-timesyncd, shared-mime-info, gsettings-desktop-schemas, xwayland, pci.ids, usb.ids, curl, wget, rsync, screen, htop, vim, mc, tcpdump, bind9-dnsutils, net-tools, fdisk, rfkill, jq, whiptail, zstd, tesseract-ocr-spa, tesseract-ocr-por, tesseract-ocr-fra, tesseract-ocr-ita, libhunspell-1.7-0, hunspell-en-us, hunspell-es, hunspell-pt-br, intel-microcode, amd64-microcode, firmware-mediatek, firmware-intel-graphics, firmware-sof-signed, firmware-intel-sound, python3-gi, gir1.2-gtk-3.0, gir1.2-gtk-4.0, python3-pyqt5, python3-pyqt6, qtwayland5, qt6-wayland, qgnomeplatform-qt5, qgnomeplatform-qt6, librsvg2-common, ntfs-3g, e2fsprogs",
+      "Breaks": "lordos-web (<< 0.8.10.3), lordos-themes (<< 0.8.10.3), lordos-machines (<< 0.8.10.3), lordos-databases (<< 0.8.10.3)",
+      "MD5sum": "121c930479da779154f74698ed6e4410",
+      "SHA1": "86d99eea25b9c2ba947a2c8354a0c6cba74cfb10",
+      "SHA512": "7e66a6cc81037698dd88dc5f797958134a98fad8a0bef6f6889a10661bdd7981c7c273c6cd27789bccaccb9dab9fc738d4073708a6138a03f147f32e1f30f964",
+      "Homepage": "https://github.com/lordbasex/LordOS",
+      "Description": "desktop environment for Debian GNU/Linux, built from scratch\n LordOS is a desktop environment for Debian GNU/Linux with its own display\n server and Wayland compositor written in C (DRM/KMS, evdev) and the\n interface in React on its own engine.\n It includes the native apps, the Flow desktop, the login screen and the\n lordos.service service (lord-sessiond) that starts it on tty1. Remote desktop\n (browser, port 5673) ships turned off.",
+      "indexes": {
+        "amd64": true
+      },
+      "artifacts": {
+        "amd64": {
+          "filename": "pool/main/l/lordos/lordos_0.8.10.3_amd64.deb",
+          "size": 98759612,
+          "sha256": "e964720a10b9fb3c959d4a2a04497bae3367df8790f0fad9f10e0adde4fcda41"
+        }
+      }
+    },
+    {
+      "Package": "lordos",
+      "Architecture": "amd64",
+      "Version": "0.8.10.4",
+      "Priority": "optional",
+      "Protected": "yes",
+      "Section": "x11",
+      "Maintainer": "LordOS <lord.basex@gmail.com>",
+      "Installed-Size": "287036",
+      "Depends": "libc6 (>= 2.38), libwayland-server0 (>= 1.22), libwayland-client0 (>= 1.22), libxkbcommon0 (>= 1.5), libcrypt1, libssl3t64 | libssl3, ca-certificates, passwd, procps, xkb-data, libfreerdp3-3, libfreerdp-client3-3, libwinpr3-3, fuse3, openssh-client, openssl, polkitd, pkexec, file, systemd-zram-generator, lordos-hwdata (>= 2026.10.27), lordos-rclone (>= 1.75.2), libgbm1, libegl1, libgles2, libwayland-egl1, libpoppler-glib8t64, libarchive13t64, libcairo2, libfreetype6, libfontconfig1, poppler-data, libtesseract5, tesseract-ocr-eng, libvulkan1, libgomp1, libstdc++6, libgcc-s1, libavcodec61, libavformat61, libavutil59, libswscale8, libswresample5, libva2, libva-drm2, libpipewire-0.3-0t64, libsrtp2-1, libusrsctp2",
+      "Recommends": "lordos-themes, lordos-machines, lordos-databases, qemu-guest-agent, pipewire-pulse, pipewire-alsa, wireplumber, alsa-ucm-conf, logrotate, wpasupplicant, openvpn, fonts-noto-core, fonts-noto-cjk, fonts-noto-color-emoji, fonts-dejavu-core, locales, tzdata, sudo, cups, cups-client, avahi-daemon, libnss-mdns, mesa-va-drivers, bluez, libspa-0.2-bluetooth, power-profiles-daemon, systemd-timesyncd, shared-mime-info, gsettings-desktop-schemas, xwayland, pci.ids, usb.ids, curl, wget, rsync, screen, htop, vim, mc, tcpdump, bind9-dnsutils, net-tools, fdisk, rfkill, jq, whiptail, zstd, tesseract-ocr-spa, tesseract-ocr-por, tesseract-ocr-fra, tesseract-ocr-ita, libhunspell-1.7-0, hunspell-en-us, hunspell-es, hunspell-pt-br, intel-microcode, amd64-microcode, firmware-mediatek, firmware-intel-graphics, firmware-sof-signed, firmware-intel-sound, python3-gi, gir1.2-gtk-3.0, gir1.2-gtk-4.0, python3-pyqt5, python3-pyqt6, qtwayland5, qt6-wayland, qgnomeplatform-qt5, qgnomeplatform-qt6, librsvg2-common, ntfs-3g, e2fsprogs",
+      "Breaks": "lordos-web (<< 0.8.10.4), lordos-themes (<< 0.8.10.4), lordos-machines (<< 0.8.10.4), lordos-databases (<< 0.8.10.4)",
+      "MD5sum": "3f8dafd847aaf5357d1d2b593bc00208",
+      "SHA1": "e2575881ee50e2aa7f8c4148d63784bc1f87d44f",
+      "SHA512": "bc6c5cf19a54ca7b109453acf048f6a7f2bfb7557f196e7bfd4176bb06364ab46a0c33f244d8bd2cc1a57c18d08c234c800c912e94299b9d6b3e1ea9ef7d2c10",
+      "Homepage": "https://github.com/lordbasex/LordOS",
+      "Description": "desktop environment for Debian GNU/Linux, built from scratch\n LordOS is a desktop environment for Debian GNU/Linux with its own display\n server and Wayland compositor written in C (DRM/KMS, evdev) and the\n interface in React on its own engine.\n It includes the native apps, the Flow desktop, the login screen and the\n lordos.service service (lord-sessiond) that starts it on tty1. Remote desktop\n (browser, port 5673) ships turned off.",
+      "indexes": {
+        "amd64": true
+      },
+      "artifacts": {
+        "amd64": {
+          "filename": "pool/main/l/lordos/lordos_0.8.10.4_amd64.deb",
+          "size": 98826148,
+          "sha256": "890e91592e98afce1d12a485ec90bddd67531d6556b1c41b19e16bf81238d56a"
         }
       }
     },
@@ -2389,6 +2472,80 @@
       }
     },
     {
+      "Package": "lordos-android-image",
+      "Architecture": "amd64",
+      "Version": "17.0+b26",
+      "Priority": "optional",
+      "Section": "misc",
+      "Maintainer": "LordOS <lord.basex@gmail.com>",
+      "Installed-Size": "2587223",
+      "MD5sum": "db6228bbad74fa6ae62b456378b2287d",
+      "SHA1": "c076eebcdc57645b2c9c37d32ed1323982615a4a",
+      "SHA512": "9f66ea2cf7e0684113d33ebeb137f4fd91559b31fe4a3cd939d8c5e86a33ac2b572d9f37e4ef3248075e9954b46d66d97866c3eba457828d5813c3aa6568d34a",
+      "Homepage": "https://lordos.org",
+      "Description": "LordOS Bridge: system images for Android apps on LordOS\n The Android 17 system and vendor images that lord-droid (package\n lordos-bridge-android) mounts read-only for each person's Android\n container, at /var/lib/lordos/android/images/system.img and vendor.img.\n Built by LordOS from LineageOS sources.\n .\n This package has no maintainer scripts: installing it starts nothing.\n Android is a trademark of Google LLC.",
+      "indexes": {
+        "amd64": true
+      },
+      "artifacts": {
+        "amd64": {
+          "filename": "pool/main/l/lordos-android-image/lordos-android-image_17.0+b26_amd64.deb",
+          "size": 628204788,
+          "sha256": "caa933219d644e905d26ad27950c3ddbbb6d0d41f18f02b022ec06fcdceef50d"
+        }
+      }
+    },
+    {
+      "Package": "lordos-bridge-android",
+      "Architecture": "amd64",
+      "Version": "0.0.4",
+      "Priority": "optional",
+      "Section": "misc",
+      "Maintainer": "LordOS <lord.basex@gmail.com>",
+      "Installed-Size": "232",
+      "Depends": "libc6 (>= 2.38), passt, iproute2, util-linux (>= 2.38), systemd, lordos (>= 0.8.10.3), lordos-android-image (>= 17.0~b25b), lordos-android-image (<< 18~)",
+      "MD5sum": "524013f1f709797cdf5fb84bed4d1708",
+      "SHA1": "a29bfa0aba3feeb75f26ac2c8cec0723a7e39664",
+      "SHA512": "2d5ff9998061470ddae49e45f17eccb277239e28cc1e9084a305de70dcd1afcb304a9cfdf5b71abcdad99ee9e3f1e46fff74ed137d3756ad80775e3b017073ed",
+      "Homepage": "https://lordos.org",
+      "Description": "LordOS Bridge: Android apps on the LordOS desktop (launcher)\n lord-droid starts and stops a person's Android container as the transient\n systemd service lordos-android-<uid>.service, and lord-droid-wm opens its\n apps as LordOS windows and hands them shared files. Both are run only by\n LordOS itself: lord-droid by the admin helper's closed android-* actions\n (Settings -> Android), lord-droid-wm by lord-server.\n .\n This package has no maintainer scripts: it loads no kernel module and\n starts nothing when installed. The Android images come in the package\n lordos-android-image, which this package depends on.",
+      "indexes": {
+        "amd64": true
+      },
+      "artifacts": {
+        "amd64": {
+          "filename": "pool/main/l/lordos-bridge-android/lordos-bridge-android_0.0.4_amd64.deb",
+          "size": 87944,
+          "sha256": "83ec638c955a817611a11bc64e37089b78face2e4fd4cf8977ae325f062bd500"
+        }
+      }
+    },
+    {
+      "Package": "lordos-bridge-android",
+      "Architecture": "amd64",
+      "Version": "0.0.5",
+      "Priority": "optional",
+      "Section": "misc",
+      "Maintainer": "LordOS <lord.basex@gmail.com>",
+      "Installed-Size": "232",
+      "Depends": "libc6 (>= 2.38), passt, iproute2, util-linux (>= 2.38), systemd, lordos (>= 0.8.10.3), lordos-android-image (>= 17.0~b25b), lordos-android-image (<< 18~)",
+      "MD5sum": "a28a13ff5d2358a654d05a2fa668a35e",
+      "SHA1": "e702543fbe8428ce99e2c555799ffc9790f33afc",
+      "SHA512": "0a178dedd62a9d1904be8db9b284dd4d7a3ff524767b378749a26196822adb58f025480fac75ca4be30d9c136302f2ea8ce9225defccfffbfe11bfc778b1817d",
+      "Homepage": "https://lordos.org",
+      "Description": "LordOS Bridge: Android apps on the LordOS desktop (launcher)\n lord-droid starts and stops a person's Android container as the transient\n systemd service lordos-android-<uid>.service, and lord-droid-wm opens its\n apps as LordOS windows and hands them shared files. Both are run only by\n LordOS itself: lord-droid by the admin helper's closed android-* actions\n (Settings -> Android), lord-droid-wm by lord-server.\n .\n This package has no maintainer scripts: it loads no kernel module and\n starts nothing when installed. The Android images come in the package\n lordos-android-image, which this package depends on.",
+      "indexes": {
+        "amd64": true
+      },
+      "artifacts": {
+        "amd64": {
+          "filename": "pool/main/l/lordos-bridge-android/lordos-bridge-android_0.0.5_amd64.deb",
+          "size": 88152,
+          "sha256": "020c4dd195edbcd1418282b4117f4f05d9e3be0f9e2c28cda94866bdb891c350"
+        }
+      }
+    },
+    {
       "Package": "lordos-databases",
       "Architecture": "amd64",
       "Version": "0.8.10",
@@ -2493,6 +2650,87 @@
           "filename": "pool/main/l/lordos-databases/lordos-databases_0.8.10.1_arm64.deb",
           "size": 46804,
           "sha256": "c1da7520106231cdf12bcb38cf711d91a0dedc974d05d01e842b3329b1f7471d"
+        }
+      }
+    },
+    {
+      "Package": "lordos-databases",
+      "Architecture": "amd64",
+      "Version": "0.8.10.2",
+      "Priority": "optional",
+      "Section": "database",
+      "Maintainer": "LordOS <lord.basex@gmail.com>",
+      "Installed-Size": "124",
+      "Depends": "lordos (= 0.8.10.2), libc6 (>= 2.38), libssl3t64 | libssl3",
+      "Breaks": "lordos (<< 0.8.10.2)",
+      "Replaces": "lordos (<< 0.8.10.2)",
+      "MD5sum": "d3a906d4158ab577fcb6c6e8c60a6a21",
+      "SHA1": "762f0a665516ecb3756ef2e4f3ba1f1e50c83e69",
+      "SHA512": "41e32f09ea178e9d7bb2e2e0b73224714a3eb074b292cd36d3bc66ecdb494643918498076e1238c53fa9a42299ca00c25342283f8d29482bc204adc371e26f6d",
+      "Homepage": "https://github.com/lordbasex/LordOS",
+      "Description": "Databases for LordOS: a MySQL and MariaDB client\n lord-sql, the program behind LordOS's Databases app: each connection to a\n MySQL or MariaDB server runs in its own sandboxed process, with TLS and the\n server's authentication handled there. The app is part of the LordOS desktop;\n without this package it offers it from the Store. Removing it keeps the\n favorites and their passwords.",
+      "indexes": {
+        "amd64": true
+      },
+      "artifacts": {
+        "amd64": {
+          "filename": "pool/main/l/lordos-databases/lordos-databases_0.8.10.2_amd64.deb",
+          "size": 50184,
+          "sha256": "2cf71de42ca2b836bd2d45777d0761544448da69d1dfb9a901326604f95aaf80"
+        }
+      }
+    },
+    {
+      "Package": "lordos-databases",
+      "Architecture": "amd64",
+      "Version": "0.8.10.3",
+      "Priority": "optional",
+      "Section": "database",
+      "Maintainer": "LordOS <lord.basex@gmail.com>",
+      "Installed-Size": "124",
+      "Depends": "lordos (= 0.8.10.3), libc6 (>= 2.38), libssl3t64 | libssl3",
+      "Breaks": "lordos (<< 0.8.10.3)",
+      "Replaces": "lordos (<< 0.8.10.3)",
+      "MD5sum": "9a7a9dee5b1b44b0d050dcc80295f7a9",
+      "SHA1": "04f0385534a68c0d6b1a04ee98e2c7b00627f8f5",
+      "SHA512": "b8382240af8a2237ec3bfd898b7e84d14ef50bd75ad277008db244b661902adab24b732cd53c39aa8d2cfeec213e756c8b9a332e88c33e21bfe94434100d4d6a",
+      "Homepage": "https://github.com/lordbasex/LordOS",
+      "Description": "Databases for LordOS: a MySQL and MariaDB client\n lord-sql, the program behind LordOS's Databases app: each connection to a\n MySQL or MariaDB server runs in its own sandboxed process, with TLS and the\n server's authentication handled there. The app is part of the LordOS desktop;\n without this package it offers it from the Store. Removing it keeps the\n favorites and their passwords.",
+      "indexes": {
+        "amd64": true
+      },
+      "artifacts": {
+        "amd64": {
+          "filename": "pool/main/l/lordos-databases/lordos-databases_0.8.10.3_amd64.deb",
+          "size": 50184,
+          "sha256": "fa55e53a1962edf277156ef6b3b3434b8b6c78263e7e9d7288b1d885859022d7"
+        }
+      }
+    },
+    {
+      "Package": "lordos-databases",
+      "Architecture": "amd64",
+      "Version": "0.8.10.4",
+      "Priority": "optional",
+      "Section": "database",
+      "Maintainer": "LordOS <lord.basex@gmail.com>",
+      "Installed-Size": "124",
+      "Depends": "lordos (= 0.8.10.4), libc6 (>= 2.38), libssl3t64 | libssl3",
+      "Breaks": "lordos (<< 0.8.10.4)",
+      "Replaces": "lordos (<< 0.8.10.4)",
+      "MD5sum": "01902dbe9fb9127c724025c9e22ba353",
+      "SHA1": "b28187aec928e350469a20be4f3979c6451e57bd",
+      "SHA512": "4d5b7fe094c0906bd6fcdb820b217987754de25195759816458c1e765ea2c1125930694b334ec6c3c87faf2ae4fcae6aaa966050d1b7ca64ea92e985d80fa842",
+      "Homepage": "https://github.com/lordbasex/LordOS",
+      "Description": "Databases for LordOS: a MySQL and MariaDB client\n lord-sql, the program behind LordOS's Databases app: each connection to a\n MySQL or MariaDB server runs in its own sandboxed process, with TLS and the\n server's authentication handled there. The app is part of the LordOS desktop;\n without this package it offers it from the Store. Removing it keeps the\n favorites and their passwords.",
+      "indexes": {
+        "amd64": true
+      },
+      "artifacts": {
+        "amd64": {
+          "filename": "pool/main/l/lordos-databases/lordos-databases_0.8.10.4_amd64.deb",
+          "size": 50164,
+          "sha256": "516b4b9ba36502ab3fb77ae3d37ccea473e28da0659bdd8e2d036a7560e8193a"
         }
       }
     },
@@ -2641,6 +2879,78 @@
           "filename": "pool/main/l/lordos-disk-formats/lordos-disk-formats_0.8.10.1_arm64.deb",
           "size": 1112,
           "sha256": "fd9999d1e59d6d83c6b380c1f159834ced56f46841e7815f43f3075bc322095b"
+        }
+      }
+    },
+    {
+      "Package": "lordos-disk-formats",
+      "Architecture": "amd64",
+      "Version": "0.8.10.2",
+      "Priority": "optional",
+      "Section": "admin",
+      "Maintainer": "LordOS <lord.basex@gmail.com>",
+      "Depends": "lordos, ntfs-3g, exfatprogs, dosfstools",
+      "Suggests": "apfs-dkms, linux-headers-amd64",
+      "MD5sum": "ffb045444ec450cdbb920d5850ecd8ec",
+      "SHA1": "7c4d1458f05f9033f8600a8919b09255014197f5",
+      "SHA512": "d7126131d06cb9310c9e6038cd73d294272278ae3ac218921d9ce087ab794b7a080e16c315f00805d20ee77c02229f552ddf4836b337218d73ffbf801f408969",
+      "Description": "disk formats for LordOS Files and Disks\n Mounts and formats NTFS, exFAT, FAT and HFS+ volumes on the desktop; APFS with\n the optional apfs-dkms driver.",
+      "indexes": {
+        "amd64": true
+      },
+      "artifacts": {
+        "amd64": {
+          "filename": "pool/main/l/lordos-disk-formats/lordos-disk-formats_0.8.10.2_amd64.deb",
+          "size": 1148,
+          "sha256": "5b122034d07043823e9abcebf672ec5d2ab9adbc352293c2a2fbc215a166825d"
+        }
+      }
+    },
+    {
+      "Package": "lordos-disk-formats",
+      "Architecture": "amd64",
+      "Version": "0.8.10.3",
+      "Priority": "optional",
+      "Section": "admin",
+      "Maintainer": "LordOS <lord.basex@gmail.com>",
+      "Depends": "lordos, ntfs-3g, exfatprogs, dosfstools",
+      "Suggests": "apfs-dkms, linux-headers-amd64",
+      "MD5sum": "a21ee8b38ff0df96888e491cfddf7b90",
+      "SHA1": "13118ac5003072fa1d8f2deb6facaaa399b82f08",
+      "SHA512": "9c0904a4419c8314e51085e72c0698c3d02ca8176bcd303d533855c1833da0eca2ad0adf4d586ef2b6cc5d0d43ce3aae5a063c4bc6f5269f8815b53098dcf7b1",
+      "Description": "disk formats for LordOS Files and Disks\n Mounts and formats NTFS, exFAT, FAT and HFS+ volumes on the desktop; APFS with\n the optional apfs-dkms driver.",
+      "indexes": {
+        "amd64": true
+      },
+      "artifacts": {
+        "amd64": {
+          "filename": "pool/main/l/lordos-disk-formats/lordos-disk-formats_0.8.10.3_amd64.deb",
+          "size": 1148,
+          "sha256": "d596a9cca9cb25360a0c0c39c17c30c358443c3c77022c1f3caaa87428c541ae"
+        }
+      }
+    },
+    {
+      "Package": "lordos-disk-formats",
+      "Architecture": "amd64",
+      "Version": "0.8.10.4",
+      "Priority": "optional",
+      "Section": "admin",
+      "Maintainer": "LordOS <lord.basex@gmail.com>",
+      "Depends": "lordos, ntfs-3g, exfatprogs, dosfstools",
+      "Suggests": "apfs-dkms, linux-headers-amd64",
+      "MD5sum": "4d6611531d8281e488372e42c22657ad",
+      "SHA1": "ab7dfbb479ec84181636ef8c1bd6704c9590f3d8",
+      "SHA512": "33246d2c788f71af9f7c68451c0bda6efde1e83bc5fc0d3c49a9e0cd4e7c312a14ed153551b079a28c6066ceb6e7953df5e41e19dc95dbc106e4272ddecabd86",
+      "Description": "disk formats for LordOS Files and Disks\n Mounts and formats NTFS, exFAT, FAT and HFS+ volumes on the desktop; APFS with\n the optional apfs-dkms driver.",
+      "indexes": {
+        "amd64": true
+      },
+      "artifacts": {
+        "amd64": {
+          "filename": "pool/main/l/lordos-disk-formats/lordos-disk-formats_0.8.10.4_amd64.deb",
+          "size": 1148,
+          "sha256": "43a117c821c095f2e4ab8081e99b8a2e76982624d29465acc76dba9e94210527"
         }
       }
     },
@@ -3552,6 +3862,37 @@
       }
     },
     {
+      "Package": "lordos-hwdata",
+      "Architecture": "all",
+      "Version": "2026.12.17",
+      "Multi-Arch": "foreign",
+      "Priority": "optional",
+      "Section": "misc",
+      "Maintainer": "LordOS <lord.basex@gmail.com>",
+      "Installed-Size": "36",
+      "MD5sum": "2ec0b5aac9c6cfa696444ff1f82f4b42",
+      "SHA1": "935cd18bd1f2add4fd53a658875a3ee7e88dab32",
+      "SHA512": "df36ae1cf56a68565548246a23228e1824fc22220586b8afaec75e61f8c4766e7d2032f2d2b574d1a23ca917368793f8576676ca883cead68e7f05473305f875",
+      "Homepage": "https://github.com/lordbasex/LordOS",
+      "Description": "tested-hardware snapshot for LordOS System Information\n The signed snapshot of the hardware reports accepted for LordOS: for each\n device and LordOS version, how many reports say it works, works with limits\n or doesn't work. System Information's Compatibility panel shows it only after\n checking its Ed25519 signature with the LordOS release key. Updated between\n LordOS releases through the LordOS repository.",
+      "indexes": {
+        "amd64": true,
+        "arm64": true
+      },
+      "artifacts": {
+        "amd64": {
+          "filename": "pool/main/l/lordos-hwdata/lordos-hwdata_2026.12.17_all.deb",
+          "size": 4340,
+          "sha256": "a3d32fbf43131564ab1290ebff8ca13f870888be7403395633ae2b40b9bfb65c"
+        },
+        "arm64": {
+          "filename": "pool/main/l/lordos-hwdata/lordos-hwdata_2026.12.17_all.deb",
+          "size": 4340,
+          "sha256": "a3d32fbf43131564ab1290ebff8ca13f870888be7403395633ae2b40b9bfb65c"
+        }
+      }
+    },
+    {
       "Package": "lordos-llm-qwen3-1.7b",
       "Architecture": "all",
       "Version": "2026.11.23",
@@ -3718,6 +4059,87 @@
           "filename": "pool/main/l/lordos-machines/lordos-machines_0.8.10.1_arm64.deb",
           "size": 782620,
           "sha256": "35c7ae8614f9f074e6dc6454f3511ed0a5fb1abef9bce1c29d6749c1b7ce1313"
+        }
+      }
+    },
+    {
+      "Package": "lordos-machines",
+      "Architecture": "amd64",
+      "Version": "0.8.10.2",
+      "Priority": "optional",
+      "Section": "admin",
+      "Maintainer": "LordOS <lord.basex@gmail.com>",
+      "Installed-Size": "3120",
+      "Depends": "lordos (= 0.8.10.2), libc6 (>= 2.38), libsystemd0, qemu-system-x86, ovmf, qemu-system-modules-opengl, qemu-utils, passt, virtiofsd, swtpm, virgl-server",
+      "Breaks": "lordos (<< 0.8.10.2)",
+      "Replaces": "lordos (<< 0.8.10.2)",
+      "MD5sum": "f1e489d494610d3e44b62738d18c15a8",
+      "SHA1": "ea0df218d54a22bebb2a1f8e46d4530d8e61cb3d",
+      "SHA512": "b0665c7371b7d53dc4ae7283dca015e79dd1dce2f5170b4927597ab186065f0a657775255831b511d382bcb0b7f4e5cfee6bea165d80020a78b59949b144fd61",
+      "Homepage": "https://github.com/lordbasex/LordOS",
+      "Description": "Machines for LordOS: other operating systems in windows\n The programs of LordOS's Machines app: lord-vm, which supervises each virtual\n machine in its own sandbox, lord-vmdisplay, which carries its picture, sound\n and input, the machines command, the guest tools discs and the download\n catalog. QEMU and what a machine of this architecture runs on come with it.\n The app is part of the LordOS desktop; without this package it offers it from\n the Store. Removing it keeps the machines in the Machines folder.",
+      "indexes": {
+        "amd64": true
+      },
+      "artifacts": {
+        "amd64": {
+          "filename": "pool/main/l/lordos-machines/lordos-machines_0.8.10.2_amd64.deb",
+          "size": 971896,
+          "sha256": "4178831ce3c4aa22ceba6614000afaaa495f13aa0dadc4e3f77e3b000aa7ab0d"
+        }
+      }
+    },
+    {
+      "Package": "lordos-machines",
+      "Architecture": "amd64",
+      "Version": "0.8.10.3",
+      "Priority": "optional",
+      "Section": "admin",
+      "Maintainer": "LordOS <lord.basex@gmail.com>",
+      "Installed-Size": "3128",
+      "Depends": "lordos (= 0.8.10.3), libc6 (>= 2.38), libsystemd0, qemu-system-x86, ovmf, qemu-system-modules-opengl, qemu-utils, passt, virtiofsd, swtpm, virgl-server",
+      "Breaks": "lordos (<< 0.8.10.3)",
+      "Replaces": "lordos (<< 0.8.10.3)",
+      "MD5sum": "3c2f2277dbfdaa5c54a50ec767b7a8a2",
+      "SHA1": "c907ea1babc75e3d4f966520be3e0dd7fd71db95",
+      "SHA512": "d185caeedee9a8d7c00edb29e045a4be7c11ed91ddf3466c4ff689fcfce9d1186149a9674bf4d18c7aab0e7abaa9bc83f05ebcb82847e4ab65b5e3677ccaf46c",
+      "Homepage": "https://github.com/lordbasex/LordOS",
+      "Description": "Machines for LordOS: other operating systems in windows\n The programs of LordOS's Machines app: lord-vm, which supervises each virtual\n machine in its own sandbox, lord-vmdisplay, which carries its picture, sound\n and input, the machines command, the guest tools discs and the download\n catalog. QEMU and what a machine of this architecture runs on come with it.\n The app is part of the LordOS desktop; without this package it offers it from\n the Store. Removing it keeps the machines in the Machines folder.",
+      "indexes": {
+        "amd64": true
+      },
+      "artifacts": {
+        "amd64": {
+          "filename": "pool/main/l/lordos-machines/lordos-machines_0.8.10.3_amd64.deb",
+          "size": 976780,
+          "sha256": "a0ff129c789aab6bb1cfc59e85a4c34ca39e5335b0949372a75419850c427f7f"
+        }
+      }
+    },
+    {
+      "Package": "lordos-machines",
+      "Architecture": "amd64",
+      "Version": "0.8.10.4",
+      "Priority": "optional",
+      "Section": "admin",
+      "Maintainer": "LordOS <lord.basex@gmail.com>",
+      "Installed-Size": "3128",
+      "Depends": "lordos (= 0.8.10.4), libc6 (>= 2.38), libsystemd0, qemu-system-x86, ovmf, qemu-system-modules-opengl, qemu-utils, passt, virtiofsd, swtpm, virgl-server",
+      "Breaks": "lordos (<< 0.8.10.4)",
+      "Replaces": "lordos (<< 0.8.10.4)",
+      "MD5sum": "44f04134c7c324d0b8e445e1c8ba91a2",
+      "SHA1": "2b70ded542f4c66db62a9019c93368d80a115b02",
+      "SHA512": "6ec16d8c05a4dd6a3b0e4c780f49bcd8fec475ef114b59735f76a79a8d8c79850c5ab736b6d8a9f382c1de9af4be9411367c25d3778989d71d1f24424604995c",
+      "Homepage": "https://github.com/lordbasex/LordOS",
+      "Description": "Machines for LordOS: other operating systems in windows\n The programs of LordOS's Machines app: lord-vm, which supervises each virtual\n machine in its own sandbox, lord-vmdisplay, which carries its picture, sound\n and input, the machines command, the guest tools discs and the download\n catalog. QEMU and what a machine of this architecture runs on come with it.\n The app is part of the LordOS desktop; without this package it offers it from\n the Store. Removing it keeps the machines in the Machines folder.",
+      "indexes": {
+        "amd64": true
+      },
+      "artifacts": {
+        "amd64": {
+          "filename": "pool/main/l/lordos-machines/lordos-machines_0.8.10.4_amd64.deb",
+          "size": 976676,
+          "sha256": "6c2a3cfbc3bba6e4f404b2fc80230428a13308db1cacd807774f6a06a5ff40d5"
         }
       }
     },
@@ -3914,6 +4336,75 @@
           "filename": "pool/main/l/lordos-studio-camera/lordos-studio-camera_0.8.10.1_arm64.deb",
           "size": 2224,
           "sha256": "ff7576c4eddd831e12c546ca317b08d0a8d32648ff25efd9e0efc17f998fc2a1"
+        }
+      }
+    },
+    {
+      "Package": "lordos-studio-camera",
+      "Architecture": "amd64",
+      "Version": "0.8.10.2",
+      "Priority": "optional",
+      "Section": "video",
+      "Maintainer": "LordOS <lord.basex@gmail.com>",
+      "Depends": "lordos, v4l2loopback-dkms (>= 0.13.0), linux-headers-amd64, mokutil",
+      "MD5sum": "eebd04f0536e40c8243317f0aac9c478",
+      "SHA1": "56d5704deb61f72327d150b15e782bdb6f0a236b",
+      "SHA512": "02d87aec06c7ee3bfb78930b41257edffcfba28876a54ff21c95a79b96308013345b390562e670ac0f8f837a1791a893ce045d2748cd9d46e8ff15ddb715cc2c",
+      "Description": "LordOS Studio camera for every app\n Adds the \"LordOS Studio\" camera (/dev/video50, v4l2loopback) that browsers, video\n calls and every other app can choose, with LordOS Studio's background blur and\n pictures. LordOS's sandboxed lord-studio is its only writer. A second device,\n /dev/video49 \"OBS Virtual Camera\", is left for OBS Studio's own virtual camera.",
+      "indexes": {
+        "amd64": true
+      },
+      "artifacts": {
+        "amd64": {
+          "filename": "pool/main/l/lordos-studio-camera/lordos-studio-camera_0.8.10.2_amd64.deb",
+          "size": 2260,
+          "sha256": "4c0f93bdeafc2b3e85252b24f7cee1e810945a2ca8278017dc6c7625591b2a40"
+        }
+      }
+    },
+    {
+      "Package": "lordos-studio-camera",
+      "Architecture": "amd64",
+      "Version": "0.8.10.3",
+      "Priority": "optional",
+      "Section": "video",
+      "Maintainer": "LordOS <lord.basex@gmail.com>",
+      "Depends": "lordos, v4l2loopback-dkms (>= 0.13.0), linux-headers-amd64, mokutil",
+      "MD5sum": "dd654719e740ea37b58eb8bf91401f98",
+      "SHA1": "b785060dfa822695d017ae1d604c50d5e9328379",
+      "SHA512": "8bcd85b4a6731f8a4ea0b242a069ec013f0cbf3629652151cc6321f31fbb1bb429d6e5a1109ae2dcee938c792b224f0b0adb8f8a93131026da2a896dc86ce960",
+      "Description": "LordOS Studio camera for every app\n Adds the \"LordOS Studio\" camera (/dev/video50, v4l2loopback) that browsers, video\n calls and every other app can choose, with LordOS Studio's background blur and\n pictures. LordOS's sandboxed lord-studio is its only writer. A second device,\n /dev/video49 \"OBS Virtual Camera\", is left for OBS Studio's own virtual camera.",
+      "indexes": {
+        "amd64": true
+      },
+      "artifacts": {
+        "amd64": {
+          "filename": "pool/main/l/lordos-studio-camera/lordos-studio-camera_0.8.10.3_amd64.deb",
+          "size": 2260,
+          "sha256": "b2e754ab64062e459eb9d320037b2ffff921be7598611b287a0d82f6756e910d"
+        }
+      }
+    },
+    {
+      "Package": "lordos-studio-camera",
+      "Architecture": "amd64",
+      "Version": "0.8.10.4",
+      "Priority": "optional",
+      "Section": "video",
+      "Maintainer": "LordOS <lord.basex@gmail.com>",
+      "Depends": "lordos, v4l2loopback-dkms (>= 0.13.0), linux-headers-amd64, mokutil",
+      "MD5sum": "9e815855be2683d6688a8daa30e59186",
+      "SHA1": "7b02035eabf1fcf41e6b30a89d357da9cb89c6e4",
+      "SHA512": "be52a2623abc7896ae78df0c97726967f68d1f98cdee3f341cc6ed3104bec5dd61b9f5bdc69e23c008d7c5abae30e34f9f4a741a7000d75a0940f73c1ab31cf8",
+      "Description": "LordOS Studio camera for every app\n Adds the \"LordOS Studio\" camera (/dev/video50, v4l2loopback) that browsers, video\n calls and every other app can choose, with LordOS Studio's background blur and\n pictures. LordOS's sandboxed lord-studio is its only writer. A second device,\n /dev/video49 \"OBS Virtual Camera\", is left for OBS Studio's own virtual camera.",
+      "indexes": {
+        "amd64": true
+      },
+      "artifacts": {
+        "amd64": {
+          "filename": "pool/main/l/lordos-studio-camera/lordos-studio-camera_0.8.10.4_amd64.deb",
+          "size": 2256,
+          "sha256": "11b3db67842f1d442a1ef766b4ea10347c9781515a6976d7dc499ef87d52c5c2"
         }
       }
     },
@@ -4210,6 +4701,105 @@
           "filename": "pool/main/l/lordos-themes/lordos-themes_0.8.10.1_all.deb",
           "size": 8337708,
           "sha256": "28d0d32b0f3eec7d91326a87747a5f5fb7a4130fd31424b507bdc29d76d5448a"
+        }
+      }
+    },
+    {
+      "Package": "lordos-themes",
+      "Architecture": "all",
+      "Version": "0.8.10.2",
+      "Priority": "optional",
+      "Section": "x11",
+      "Maintainer": "LordOS <lord.basex@gmail.com>",
+      "Installed-Size": "33060",
+      "Depends": "lordos (= 0.8.10.2)",
+      "Breaks": "lordos (<< 0.8.10.2)",
+      "Replaces": "lordos (<< 0.8.10.2)",
+      "MD5sum": "8406d5fbba1ae57daebf32c74077eba5",
+      "SHA1": "3c239973f2d128979e4c5490ac35d32658ae2241",
+      "SHA512": "07fc01e52f32bc3108b64673cdcddaf5b6cfbe383069ce710c5e1d7402b445ccb4d8e93f93c1774fa790d94da2fd1e3dd88b0259d07b0172ed2c64775c3bf229",
+      "Homepage": "https://github.com/lordbasex/LordOS",
+      "Description": "official LordOS desktops: Classic, Workspaces and Luna\n The LordOS desktops besides Flow: Classic (a centered taskbar with a start\n menu), Workspaces (activities with their own apps, tiling per display) and\n Luna (a tribute to the desktops of 2001). LordOS checks every one against this\n package's code manifest, signed with the LordOS release key, before it runs.\n Flow and the login screen are part of the lordos package, so LordOS always\n starts without this one. Updated through the LordOS repository, also between\n LordOS releases.",
+      "indexes": {
+        "amd64": true,
+        "arm64": true
+      },
+      "artifacts": {
+        "amd64": {
+          "filename": "pool/main/l/lordos-themes/lordos-themes_0.8.10.2_all.deb",
+          "size": 8462564,
+          "sha256": "e086ab56d08cece811f0c8ff663e031521d2cd8409c9bdd1162247faacf6f6ba"
+        },
+        "arm64": {
+          "filename": "pool/main/l/lordos-themes/lordos-themes_0.8.10.2_all.deb",
+          "size": 8462564,
+          "sha256": "e086ab56d08cece811f0c8ff663e031521d2cd8409c9bdd1162247faacf6f6ba"
+        }
+      }
+    },
+    {
+      "Package": "lordos-themes",
+      "Architecture": "all",
+      "Version": "0.8.10.3",
+      "Priority": "optional",
+      "Section": "x11",
+      "Maintainer": "LordOS <lord.basex@gmail.com>",
+      "Installed-Size": "33300",
+      "Depends": "lordos (= 0.8.10.3)",
+      "Breaks": "lordos (<< 0.8.10.3)",
+      "Replaces": "lordos (<< 0.8.10.3)",
+      "MD5sum": "7655e47486c9c2f505aef4ad24d47999",
+      "SHA1": "450fbf5c61e031000127ddee822341066ce773ae",
+      "SHA512": "bf4aac8f455bab890940d8dff7b223607a62491aeaf4878d7f106c2a87f2989e5c861b854c6df88d10b1353d93cd7ca8974587caf7a2e06ae8a940eafbc806ee",
+      "Homepage": "https://github.com/lordbasex/LordOS",
+      "Description": "official LordOS desktops: Classic, Workspaces and Luna\n The LordOS desktops besides Flow: Classic (a centered taskbar with a start\n menu), Workspaces (activities with their own apps, tiling per display) and\n Luna (a tribute to the desktops of 2001). LordOS checks every one against this\n package's code manifest, signed with the LordOS release key, before it runs.\n Flow and the login screen are part of the lordos package, so LordOS always\n starts without this one. Updated through the LordOS repository, also between\n LordOS releases.",
+      "indexes": {
+        "amd64": true,
+        "arm64": true
+      },
+      "artifacts": {
+        "amd64": {
+          "filename": "pool/main/l/lordos-themes/lordos-themes_0.8.10.3_all.deb",
+          "size": 8523352,
+          "sha256": "d305c5848930f878add2a308095d29039e669dfd966039547e5411d6bfaee339"
+        },
+        "arm64": {
+          "filename": "pool/main/l/lordos-themes/lordos-themes_0.8.10.3_all.deb",
+          "size": 8523352,
+          "sha256": "d305c5848930f878add2a308095d29039e669dfd966039547e5411d6bfaee339"
+        }
+      }
+    },
+    {
+      "Package": "lordos-themes",
+      "Architecture": "all",
+      "Version": "0.8.10.4",
+      "Priority": "optional",
+      "Section": "x11",
+      "Maintainer": "LordOS <lord.basex@gmail.com>",
+      "Installed-Size": "33316",
+      "Depends": "lordos (= 0.8.10.4)",
+      "Breaks": "lordos (<< 0.8.10.4)",
+      "Replaces": "lordos (<< 0.8.10.4)",
+      "MD5sum": "cc54e36230fbe575ba153647cca4c436",
+      "SHA1": "5b0d034f8596dfeae0ced9d8c8f2691a59b75af8",
+      "SHA512": "d6aa96eff33a3879c53c66d8ccdcdf6ec43d0b97116b0bd5fd9bf10f350b3a7ddec61676d615e591fb2bdd48dd29b6fa7269b00b1134c52c1733bed55c056996",
+      "Homepage": "https://github.com/lordbasex/LordOS",
+      "Description": "official LordOS desktops: Classic, Workspaces and Luna\n The LordOS desktops besides Flow: Classic (a centered taskbar with a start\n menu), Workspaces (activities with their own apps, tiling per display) and\n Luna (a tribute to the desktops of 2001). LordOS checks every one against this\n package's code manifest, signed with the LordOS release key, before it runs.\n Flow and the login screen are part of the lordos package, so LordOS always\n starts without this one. Updated through the LordOS repository, also between\n LordOS releases.",
+      "indexes": {
+        "amd64": true,
+        "arm64": true
+      },
+      "artifacts": {
+        "amd64": {
+          "filename": "pool/main/l/lordos-themes/lordos-themes_0.8.10.4_all.deb",
+          "size": 8526044,
+          "sha256": "dffbbb061ac19ee939edc930b91729b6ef9ac92df64f2b62e5addc3e9624130c"
+        },
+        "arm64": {
+          "filename": "pool/main/l/lordos-themes/lordos-themes_0.8.10.4_all.deb",
+          "size": 8526044,
+          "sha256": "dffbbb061ac19ee939edc930b91729b6ef9ac92df64f2b62e5addc3e9624130c"
         }
       }
     },
@@ -14646,6 +15236,78 @@
           "filename": "pool/main/l/lordos-web/lordos-web_0.8.10.1_arm64.deb",
           "size": 196348,
           "sha256": "6c068555c81a3344c3533c3030d11708277fd1953e78bdcfa25ff15d6d22a362"
+        }
+      }
+    },
+    {
+      "Package": "lordos-web",
+      "Architecture": "amd64",
+      "Version": "0.8.10.2",
+      "Priority": "optional",
+      "Section": "web",
+      "Maintainer": "LordOS <lord.basex@gmail.com>",
+      "Depends": "lordos (= 0.8.10.2), libwpewebkit-2.0-1 (>= 2.54.3-1~lordos13+4.4), libegl1, libwayland-client0, libxkbcommon0, libglib2.0-0t64, gstreamer1.0-plugins-good, gstreamer1.0-plugins-bad, gstreamer1.0-nice, bubblewrap, xdg-dbus-proxy",
+      "Recommends": "hunspell-en-us, hunspell-es, hunspell-pt-br",
+      "MD5sum": "d981ba831edbffa01faa505ded2a9868",
+      "SHA1": "a5cb3668d89d79dfafd2af38489f8a409e65ec62",
+      "SHA512": "f2147b0a3a1e011af46cf7e43becf95cebb4d7baf7ac260698aa9d0ff857fd1e1aa43df2166bdd8fbe997b6bfa169f0e73c8b104d0fd3a0cf76f7510670f84ee",
+      "Description": "LordOS Web Runtime: web apps as LordOS apps\n lord-web runs each installed web app and profile in its own process, in a\n window of the LordOS desktop, with WebKit's sandbox always on.",
+      "indexes": {
+        "amd64": true
+      },
+      "artifacts": {
+        "amd64": {
+          "filename": "pool/main/l/lordos-web/lordos-web_0.8.10.2_amd64.deb",
+          "size": 213520,
+          "sha256": "1472f22ee8c028ae2bf0e038475a2040c3c4c8680ec47c17d45b43048e97ff8d"
+        }
+      }
+    },
+    {
+      "Package": "lordos-web",
+      "Architecture": "amd64",
+      "Version": "0.8.10.3",
+      "Priority": "optional",
+      "Section": "web",
+      "Maintainer": "LordOS <lord.basex@gmail.com>",
+      "Depends": "lordos (= 0.8.10.3), libwpewebkit-2.0-1 (>= 2.54.3-1~lordos13+4.4), libegl1, libwayland-client0, libxkbcommon0, libglib2.0-0t64, gstreamer1.0-plugins-good, gstreamer1.0-plugins-bad, gstreamer1.0-nice, bubblewrap, xdg-dbus-proxy",
+      "Recommends": "hunspell-en-us, hunspell-es, hunspell-pt-br",
+      "MD5sum": "d9f6c39152d81010c193fc66632817d4",
+      "SHA1": "e43810a06a63c34c770f7f87dd2d8bb14cc61288",
+      "SHA512": "0e6d1a9fd8d668b81cdafc725d94de702130e5339729e363901effad60864d11912829875f04794c9ad6e2cb13d3fac787f501c3372b7c5567b759f4580426bc",
+      "Description": "LordOS Web Runtime: web apps as LordOS apps\n lord-web runs each installed web app and profile in its own process, in a\n window of the LordOS desktop, with WebKit's sandbox always on.",
+      "indexes": {
+        "amd64": true
+      },
+      "artifacts": {
+        "amd64": {
+          "filename": "pool/main/l/lordos-web/lordos-web_0.8.10.3_amd64.deb",
+          "size": 213552,
+          "sha256": "233a1f82e1e1a3c0dd75ec8a8976eb78aa72f5afeab1ee04a52554ef90dfe53f"
+        }
+      }
+    },
+    {
+      "Package": "lordos-web",
+      "Architecture": "amd64",
+      "Version": "0.8.10.4",
+      "Priority": "optional",
+      "Section": "web",
+      "Maintainer": "LordOS <lord.basex@gmail.com>",
+      "Depends": "lordos (= 0.8.10.4), libwpewebkit-2.0-1 (>= 2.54.3-1~lordos13+4.4), libegl1, libwayland-client0, libxkbcommon0, libglib2.0-0t64, gstreamer1.0-plugins-good, gstreamer1.0-plugins-bad, gstreamer1.0-nice, bubblewrap, xdg-dbus-proxy",
+      "Recommends": "hunspell-en-us, hunspell-es, hunspell-pt-br",
+      "MD5sum": "55016a0f026c0378fcb33584baa5800b",
+      "SHA1": "cc5a1c61d8924d64f04945999e96fdae64964bad",
+      "SHA512": "829eb8cba613a2e9e18dcafaa5b17057fe3eb6ef03fb49b4b0bb35802881d49bd24a682212e41a30d098a3e19c3f3dd8b100d633e6a74b4269da94a6df68aa30",
+      "Description": "LordOS Web Runtime: web apps as LordOS apps\n lord-web runs each installed web app and profile in its own process, in a\n window of the LordOS desktop, with WebKit's sandbox always on.",
+      "indexes": {
+        "amd64": true
+      },
+      "artifacts": {
+        "amd64": {
+          "filename": "pool/main/l/lordos-web/lordos-web_0.8.10.4_amd64.deb",
+          "size": 213732,
+          "sha256": "3b80989c545895b660966e2bfa2988f4888e6a0e65618e830a9272640dbe2469"
         }
       }
     },
