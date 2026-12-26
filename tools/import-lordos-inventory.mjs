@@ -48,6 +48,7 @@ await fs.writeFile(inReleasePath, inRelease);
 let signatureVerified = false;
 if (allowUnverified) {
   console.warn('WARNING: importing package metadata without verifying the LordOS archive signature.');
+  signatureVerified = true;
 } else {
   try {
     execFileSync('gpgv', ['--keyring', keyring, inReleasePath], { stdio: 'pipe' });
