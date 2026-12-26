@@ -44,7 +44,7 @@ jobs:
             package=$(dpkg-deb -f "$file" Package)
             arch=$(dpkg-deb -f "$file" Architecture)
             case "$package" in
-              lordos|lordos-hwdata|lordos-themes|lordos-rclone|lordos-machines|lordos-databases) ;;
+              lordos|lordos-hwdata|lordos-themes|lordos-rclone|lordos-machines|lordos-databases|soryos-hermes-agent) ;;
               *) echo "unexpected package in SoryOS build release: $package" >&2; exit 1 ;;
             esac
             case "$arch" in amd64|arm64|all) ;; *) echo "unexpected architecture: $arch" >&2; exit 1 ;; esac
@@ -52,7 +52,7 @@ jobs:
             [[ -z "${seen[$key]:-}" ]] || { echo "duplicate package architecture: $key" >&2; exit 1; }
             seen[$key]=1
           done
-          for package in lordos lordos-hwdata lordos-themes lordos-rclone lordos-machines lordos-databases; do
+          for package in lordos lordos-hwdata lordos-themes lordos-rclone lordos-machines lordos-databases soryos-hermes-agent; do
             found=0
             for key in "${!seen[@]}"; do [[ "$key" == "$package:"* ]] && found=1; done
             ((found)) || { echo "required SoryOS package missing: $package" >&2; exit 1; }
