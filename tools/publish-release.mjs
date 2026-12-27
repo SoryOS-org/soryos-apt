@@ -23,7 +23,11 @@ if (!/^[A-Za-z0-9._-]+$/.test(tag)) throw new Error('RELEASE_TAG must be an immu
 if (!Number.isInteger(batchSize) || batchSize < 1 || batchSize > 24) throw new Error('UPLOAD_BATCH_SIZE must be 1..24');
 
 function gh(args, { capture = false } = {}) {
-  const r = spawnSync('gh', args, { encoding: capture ? 'utf8' : undefined, stdio: capture ? ['ignore', 'pipe', 'inherit'] : 'inherit' });
+  const r = spawnSync('gh', args, {
+    encoding: capture ? 'utf8' : undefined,
+    stdio: capture ? ['ignore', 'pipe', 'inherit'] : 'inherit',
+    maxBuffer: capture ? 128 * 1024 * 1024 : undefined,
+  });
   if (r.error) throw r.error;
   if (r.status !== 0) throw new Error(`gh ${args[0]} failed with exit ${r.status}`);
   return capture ? r.stdout : '';
