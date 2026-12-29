@@ -52,21 +52,21 @@ jobs:
           Signed-By: /usr/share/keyrings/soryos-archive-keyring.gpg
           SOURCES
 
-      - name: Verify signed index and install a mirrored package
+      - name: Verify signed index and install SoryOS packages
         run: |
           apt-get update
-          apt-get download \
-            lordos=0.8.10.2 \
-            lordos-hwdata=2026.12.06 \
-            lordos-themes=0.8.10.2 \
-            lordos-machines=0.8.10.2 \
-            lordos-databases=0.8.10.2 \
-            lordos-rclone=1.75.2-1
-          for package in lordos_0.8.10.2_amd64.deb lordos-hwdata_2026.12.06_all.deb \
-            lordos-themes_0.8.10.2_all.deb lordos-machines_0.8.10.2_amd64.deb \
-            lordos-databases_0.8.10.2_amd64.deb lordos-rclone_1.75.2-1_amd64.deb; do
-            test -s "$package"
-            dpkg-deb --field "$package" Version
+          apt-get download lordos lordos-hwdata lordos-themes lordos-machines lordos-databases lordos-rclone
+          for expected in lordos lordos-hwdata lordos-themes lordos-machines lordos-databases lordos-rclone; do
+            found=0
+            for package in ./*.deb; do
+              if [ "$(dpkg-deb --field "$package" Package)" = "$expected" ]; then
+                test -s "$package"
+                dpkg-deb --field "$package" Version
+                found=1
+                break
+              fi
+            done
+            test "$found" = 1
           done
           apt-get install -y --no-install-recommends lordos-hwdata
           test "$(dpkg-query -W -f='${Status}' lordos-hwdata)" = "install ok installed"
