@@ -1,0 +1,99 @@
+name: Publish a SoryOS APT release from CI builds
+
+on:
+  workflow_dispatch:
+    inputs:
+      core_release_tag:
+        description: Successful SoryOS core package build release
+        required: true
+        type: string
+      web_release_tag:
+        description: Successful SoryOS lordos-web build release
+        required: true
+        type: string
+      release_tag:
+        description: New immutable SoryOS APT release tag
+        required: true
+        type: string
+
+permissions:
+  contents: write
+
+concurrency:
+  group: soryos-built-packages-${{ inputs.release_tag }}
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Download and validate CI-built packages
+        env:
+          GH_TOKEN: ${{ github.token }}
+          CORE_RELEASE_TAG: ${{ inputs.core_release_tag }}
+          WEB_RELEASE_TAG: ${{ inputs.web_release_tag }}
+        run: |
+          set -euo pipefail
+          [[ "$CORE_RELEASE_TAG" =~ ^soryos-pkgs-[A-Za-z0-9._-]+$ ]] || { echo 'invalid core build release tag' >&2; exit 1; }
+          [[ "$WEB_RELEASE_TAG" =~ ^soryos-web-[A-Za-z0-9._-]+$ ]] || { echo 'invalid web build release tag' >&2; exit 1; }
+          mkdir -p "$RUNNER_TEMP/soryos-debs"
+          gh release download "$CORE_RELEASE_TAG" --repo SoryOS-org/SoryOS --pattern '*.deb' --dir "$RUNNER_TEMP/soryos-debs"
+          gh release download "$WEB_RELEASE_TAG" --repo SoryOS-org/SoryOS --pattern 'lordos-web_*.deb' --dir "$RUNNER_TEMP/soryos-debs"
+          shopt -s nullglob
+          files=("$RUNNER_TEMP"/soryos-debs/*.deb)
+          ((${#files[@]} == 7)) || { echo "expected seven packages; got ${#files[@]}" >&2; exit 1; }
+          declare -A seen=()
+          for file in "${files[@]}"; do
+            package=$(dpkg-deb -f "$file" Package)
+            arch=$(dpkg-deb -f "$file" Architecture)
+            case "$package:$arch" in
+              lordos:amd64|lordos-hwdata:all|lordos-themes:all|lordos-rclone:amd64|lordos-machines:amd64|lordos-databases:amd64|lordos-web:amd64) ;;
+              *) echo "unexpected package or architecture: $package:$arch" >&2; exit 1 ;;
+            esac
+            [[ -z "${seen[$package]:-}" ]] || { echo "duplicate package: $package" >&2; exit 1; }
+            seen[$package]=1
+          done
+          for package in lordos lordos-hwdata lordos-themes lordos-rclone lordos-machines lordos-databases lordos-web; do
+            [[ -n "${seen[$package]:-}" ]] || { echo "required package missing: $package" >&2; exit 1; }
+          done
+          {
+            printf 'Seven SoryOS Debian packages, built by GitHub Actions.\n\n'
+            printf 'Source core release: %s\nSource lordos-web release: %s\n\n' "$CORE_RELEASE_TAG" "$WEB_RELEASE_TAG"
+            for file in "${files[@]}"; do
+              printf '%s %s %s SHA-256: %s\n' \
+                "$(dpkg-deb -f "$file" Package)" \
+                "$(dpkg-deb -f "$file" Version)" \
+                "$(dpkg-deb -f "$file" Architecture)" \
+                "$(sha256sum "$file" | awk '{print $1}')"
+            done
+          } > "$RUNNER_TEMP/release-notes.md"
+
+      - name: Create and publish immutable APT package release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RELEASE_TAG: ${{ inputs.release_tag }}
+        run: |
+          set -euo pipefail
+          [[ "$RELEASE_TAG" =~ ^soryos-local-[0-9]+(\.[0-9]+)+-[0-9]+$ ]] || { echo 'invalid SoryOS APT release tag' >&2; exit 1; }
+          if gh release view "$RELEASE_TAG" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            echo "release $RELEASE_TAG already exists; refusing to overwrite an immutable snapshot" >&2
+            exit 1
+          fi
+          gh release create "$RELEASE_TAG" --repo "$GITHUB_REPOSITORY" --draft \
+            --title "SoryOS packages $RELEASE_TAG" --notes-file "$RUNNER_TEMP/release-notes.md"
+          gh release upload "$RELEASE_TAG" --repo "$GITHUB_REPOSITORY" "$RUNNER_TEMP"/soryos-debs/*.deb
+          release=$(gh release view "$RELEASE_TAG" --repo "$GITHUB_REPOSITORY" --json assets)
+          [[ "$(jq '.assets | length' <<< "$release")" -eq 7 ]] || { echo 'release does not contain exactly seven package assets' >&2; exit 1; }
+          for file in "$RUNNER_TEMP"/soryos-debs/*.deb; do
+            name=$(basename "$file")
+            expected="sha256:$(sha256sum "$file" | awk '{print $1}')"
+            actual=$(jq -r --arg name "$name" '.assets[] | select(.name == $name) | .digest // empty' <<< "$release")
+            [[ "$actual" == "$expected" ]] || { echo "uploaded asset digest mismatch: $name" >&2; exit 1; }
+          done
+          gh release edit "$RELEASE_TAG" --repo "$GITHUB_REPOSITORY" --draft=false
+
+      - name: Summarize published release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RELEASE_TAG: ${{ inputs.release_tag }}
+        run: gh release view "$RELEASE_TAG" --repo "$GITHUB_REPOSITORY" --json url,assets --jq '"Published " + (.assets | map(.name) | sort | join(", ")) + " to " + .url' >> "$GITHUB_STEP_SUMMARY"
