@@ -1,0 +1,94 @@
+name: Resume SoryOS APT package release
+
+on:
+  workflow_dispatch:
+    inputs:
+      core_release_tag:
+        description: Existing SoryOS core build release containing the six core .deb files
+        required: true
+        type: string
+      web_release_tag:
+        description: Existing SoryOS lordos-web build release
+        required: true
+        type: string
+      release_tag:
+        description: Existing draft release in this repository to complete
+        required: true
+        type: string
+
+permissions:
+  contents: write
+
+concurrency:
+  group: soryos-built-packages-${{ inputs.release_tag }}
+  cancel-in-progress: false
+
+jobs:
+  resume:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          persist-credentials: false
+
+      - name: Download and validate existing build artifacts
+        env:
+          GH_TOKEN: ${{ github.token }}
+          CORE_RELEASE_TAG: ${{ inputs.core_release_tag }}
+          WEB_RELEASE_TAG: ${{ inputs.web_release_tag }}
+        run: |
+          set -euo pipefail
+          [[ "$CORE_RELEASE_TAG" =~ ^soryos-pkgs-[A-Za-z0-9._-]+$ ]] || { echo 'invalid core release tag' >&2; exit 1; }
+          [[ "$WEB_RELEASE_TAG" =~ ^soryos-web-[A-Za-z0-9._-]+$ ]] || { echo 'invalid web release tag' >&2; exit 1; }
+          mkdir -p "$RUNNER_TEMP/soryos-debs"
+          gh release download "$CORE_RELEASE_TAG" --repo SoryOS-org/SoryOS --pattern '*.deb' --dir "$RUNNER_TEMP/soryos-debs"
+          gh release download "$WEB_RELEASE_TAG" --repo SoryOS-org/SoryOS --pattern 'lordos-web_*.deb' --dir "$RUNNER_TEMP/soryos-debs"
+          shopt -s nullglob
+          files=("$RUNNER_TEMP"/soryos-debs/*.deb)
+          ((${#files[@]} == 7)) || { echo "expected seven build packages; got ${#files[@]}" >&2; exit 1; }
+          declare -A seen=()
+          for file in "${files[@]}"; do
+            package=$(dpkg-deb -f "$file" Package)
+            arch=$(dpkg-deb -f "$file" Architecture)
+            case "$package:$arch" in
+              lordos:amd64|lordos-hwdata:all|lordos-themes:all|lordos-rclone:amd64|lordos-machines:amd64|lordos-databases:amd64|lordos-web:amd64) ;;
+              *) echo "unexpected package or architecture: $package:$arch" >&2; exit 1 ;;
+            esac
+            [[ -z "${seen[$package]:-}" ]] || { echo "duplicate package: $package" >&2; exit 1; }
+            seen[$package]=1
+          done
+          for package in lordos lordos-hwdata lordos-themes lordos-rclone lordos-machines lordos-databases lordos-web; do
+            [[ -n "${seen[$package]:-}" ]] || { echo "required package missing: $package" >&2; exit 1; }
+          done
+
+      - name: Upload missing packages to the existing draft
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RELEASE_TAG: ${{ inputs.release_tag }}
+        run: |
+          set -euo pipefail
+          [[ "$RELEASE_TAG" =~ ^soryos-local-[A-Za-z0-9._-]+$ ]] || { echo 'invalid SoryOS release tag' >&2; exit 1; }
+          release=$(gh release view "$RELEASE_TAG" --repo "$GITHUB_REPOSITORY" --json isDraft,assets)
+          [[ "$(jq -r .isDraft <<< "$release")" == true ]] || { echo "release $RELEASE_TAG is not a draft" >&2; exit 1; }
+          for file in "$RUNNER_TEMP"/soryos-debs/*.deb; do
+            name=$(basename "$file")
+            expected="sha256:$(sha256sum "$file" | awk '{print $1}')"
+            existing=$(jq -r --arg name "$name" '.assets[] | select(.name == $name) | .digest // empty' <<< "$release")
+            if [[ -n "$existing" ]]; then
+              [[ "$existing" == "$expected" ]] || { echo "existing asset has a different digest: $name" >&2; exit 1; }
+              echo "Already present and verified: $name"
+              continue
+            fi
+            gh release upload "$RELEASE_TAG" --repo "$GITHUB_REPOSITORY" "$file"
+            release=$(gh release view "$RELEASE_TAG" --repo "$GITHUB_REPOSITORY" --json isDraft,assets)
+            existing=$(jq -r --arg name "$name" '.assets[] | select(.name == $name) | .digest // empty' <<< "$release")
+            [[ "$existing" == "$expected" ]] || { echo "uploaded asset digest mismatch: $name" >&2; exit 1; }
+          done
+          [[ "$(jq '.assets | length' <<< "$release")" -eq 7 ]] || { echo 'draft does not contain exactly seven package assets' >&2; exit 1; }
+          gh release edit "$RELEASE_TAG" --repo "$GITHUB_REPOSITORY" --draft=false
+
+      - name: Summarize completed release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RELEASE_TAG: ${{ inputs.release_tag }}
+        run: gh release view "$RELEASE_TAG" --repo "$GITHUB_REPOSITORY" --json url,assets --jq '"Completed " + (.assets | map(.name) | sort | join(", ")) + " at " + .url' >> "$GITHUB_STEP_SUMMARY"
